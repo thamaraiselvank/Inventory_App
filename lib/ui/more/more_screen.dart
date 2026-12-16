@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../state/app_store.dart';
 import '../setup/shop_form_screen.dart';
+import '../suppliers/suppliers_screen.dart';
 import '../widgets/common.dart';
 
 /// "More" tab: settings and secondary screens.
@@ -29,6 +30,24 @@ class MoreScreen extends StatelessWidget {
                 context,
                 MaterialPageRoute(builder: (_) => const ShopFormScreen()),
               ),
+            ),
+          ),
+          const SectionLabel('Manage'),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.local_shipping_outlined),
+                  title: const Text('Suppliers'),
+                  subtitle: const Text('People and shops you buy from'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SuppliersScreen()),
+                  ),
+                ),
+              ],
             ),
           ),
           const SectionLabel('Appearance'),
