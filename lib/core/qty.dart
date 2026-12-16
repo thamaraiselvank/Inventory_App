@@ -24,11 +24,11 @@ class Qty {
   static int? parse(String input, {bool allowDecimal = true}) {
     final text = input.trim().replaceAll(',', '');
     if (text.isEmpty) return null;
-    final pattern = allowDecimal ? r'^(\d+)(?:\.(\d{0,3}))?$' : r'^(\d+)$';
-    final match = RegExp(pattern).firstMatch(text);
+    final match = RegExp(r'^(\d+)(?:\.(\d{0,3}))?$').firstMatch(text);
     if (match == null) return null;
     final whole = int.parse(match.group(1)!);
-    final frac = (match.group(2) ?? '').padRight(3, '0');
-    return whole * scale + (frac.isEmpty ? 0 : int.parse(frac));
+    final frac = int.parse((match.group(2) ?? '').padRight(3, '0'));
+    if (!allowDecimal && frac != 0) return null;
+    return whole * scale + frac;
   }
 }

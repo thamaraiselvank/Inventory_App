@@ -40,6 +40,8 @@ void main() {
       expect(Qty.parse('2.5'), 2500);
       expect(Qty.parse('0.250'), 250);
       expect(Qty.parse('2.5', allowDecimal: false), isNull);
+      expect(Qty.parse('20', allowDecimal: false), 20000);
+      expect(Qty.parse('20.0', allowDecimal: false), 20000);
       expect(Qty.parse('1.2345'), isNull);
       expect(Qty.parse(''), isNull);
     });
