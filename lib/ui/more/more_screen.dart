@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_store.dart';
+import '../setup/shop_form_screen.dart';
 import '../widgets/common.dart';
 
 /// "More" tab: settings and secondary screens.
@@ -16,6 +17,20 @@ class MoreScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
+          const SectionLabel('Shop'),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: const Icon(Icons.storefront_outlined),
+              title: Text(store.shop?.name ?? 'Shop'),
+              subtitle: const Text('Shop details'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ShopFormScreen()),
+              ),
+            ),
+          ),
           const SectionLabel('Appearance'),
           Card(
             child: Padding(
