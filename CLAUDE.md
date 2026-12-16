@@ -126,6 +126,11 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
+**Status (2026-12-16):** Phases 0–3 done and pushed; test APK v0.3.0 handed to the user for feedback.
+Next: Phase 4. Current bottom tabs: Stock · Purchase · Sale · More (Suppliers, Stock adjustments,
+Shop details, Theme). Add a Reports tab in Phase 5. Products are added from the Stock tab, not a
+separate Products tab.
+
 ### Phase 0 — Foundation
 - Choose and set up the tech stack (see "Tech stack" below), project structure, linting, tests.
 - Database schema for Shop, Product, Supplier, Purchase (+ lines), Sale (+ lines), Adjustment.
