@@ -1,21 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../data/models.dart';
+import '../data/product_repository.dart';
 import '../data/settings_repository.dart';
+import '../data/shop_repository.dart';
 
 /// Central app state. Screens read data through the repositories and listen
 /// to this store; every write bumps [revision] so open lists reload.
 class AppStore extends ChangeNotifier {
-  AppStore(this.database) : settings = SettingsRepository(database.db);
+  AppStore(this.database)
+      : settings = SettingsRepository(database.db),
+        shops = ShopRepository(database.db),
+        products = ProductRepository(database.db);
 
   final AppDatabase database;
   final SettingsRepository settings;
+  final ShopRepository shops;
+  final ProductRepository products;
 
   int _revision = 0;
   int get revision => _revision;
 
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
+
+  Shop? _shop;
+  Shop? get shop => _shop;
 
   bool _ready = false;
   bool get ready => _ready;
@@ -26,6 +37,7 @@ class AppStore extends ChangeNotifier {
       (m) => m.name == mode,
       orElse: () => ThemeMode.system,
     );
+    _shop = await shops.get();
     _ready = true;
     notifyListeners();
   }
@@ -34,6 +46,19 @@ class AppStore extends ChangeNotifier {
     await settings.set('theme_mode', mode.name);
     _themeMode = mode;
     notifyListeners();
+  }
+
+  Future<void> saveShop(Shop shop) async {
+    await shops.save(shop);
+    _shop = await shops.get();
+    changed();
+  }
+
+  /// Runs a write and then refreshes listening screens.
+  Future<T> write<T>(Future<T> Function() action) async {
+    final result = await action();
+    changed();
+    return result;
   }
 
   /// Call after any data change so screens refresh.

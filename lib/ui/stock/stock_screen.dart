@@ -1,0 +1,212 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme.dart';
+import '../../data/models.dart';
+import '../../data/product_repository.dart';
+import '../../state/app_store.dart';
+import '../widgets/common.dart';
+import '../widgets/loader.dart';
+import 'product_detail_screen.dart';
+import 'product_form_screen.dart';
+import 'stock_widgets.dart';
+
+/// Home tab: every product with its current stock, searchable.
+class StockScreen extends StatefulWidget {
+  const StockScreen({super.key});
+
+  @override
+  State<StockScreen> createState() => _StockScreenState();
+}
+
+class _StockScreenState extends State<StockScreen> {
+  String _query = '';
+  StockFilter _filter = StockFilter.all;
+  bool _showInactive = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = context.watch<AppStore>();
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(store.shop?.name ?? 'Stock', maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text('Stock', style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ],
+        ),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (_) => setState(() => _showInactive = !_showInactive),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: 'inactive',
+                checked: _showInactive,
+                child: const Text('Show inactive products'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-product',
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ProductFormScreen()),
+        ),
+        icon: const Icon(Icons.add),
+        label: const Text('Add product'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: SearchField(
+              hint: 'Search by code or name',
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+          Loader<({int total, int low, int out})>(
+            load: store.products.counts,
+            builder: (context, c) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  _FilterCard(
+                    label: 'All items',
+                    count: c.total,
+                    color: scheme.primary,
+                    selected: _filter == StockFilter.all,
+                    onTap: () => setState(() => _filter = StockFilter.all),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterCard(
+                    label: 'Low stock',
+                    count: c.low + c.out,
+                    color: StockColors.low(scheme),
+                    selected: _filter == StockFilter.low,
+                    onTap: () => setState(() => _filter = StockFilter.low),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterCard(
+                    label: 'Out of stock',
+                    count: c.out,
+                    color: StockColors.out(scheme),
+                    selected: _filter == StockFilter.out,
+                    onTap: () => setState(() => _filter = StockFilter.out),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Loader<List<Product>>(
+              deps: [_query, _filter, _showInactive],
+              load: () => store.products.list(
+                query: _query,
+                filter: _filter,
+                includeInactive: _showInactive,
+              ),
+              builder: (context, products) {
+                if (products.isEmpty) {
+                  if (_query.isNotEmpty) {
+                    return EmptyState(
+                      icon: Icons.search_off,
+                      title: 'No product matches "$_query"',
+                      message: 'Try another code or name.',
+                    );
+                  }
+                  if (_filter != StockFilter.all) {
+                    return const EmptyState(
+                      icon: Icons.check_circle_outline,
+                      title: 'Nothing here',
+                      message: 'All products have enough stock.',
+                    );
+                  }
+                  return const EmptyState(
+                    icon: Icons.inventory_2_outlined,
+                    title: 'No products yet',
+                    message: 'Tap "Add product" to add your first item.',
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                  itemCount: products.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, i) => ProductTile(
+                    product: products[i],
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailScreen(productId: products[i].id!),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterCard extends StatelessWidget {
+  const _FilterCard({
+    required this.label,
+    required this.count,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Material(
+        color: selected ? color.withValues(alpha: 0.14) : scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? color : scheme.outlineVariant.withValues(alpha: 0.6),
+            width: selected ? 1.4 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$count',
+                  style: text.titleLarge?.copyWith(color: color, fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  label,
+                  style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import 'more/more_screen.dart';
+import 'stock/stock_screen.dart';
 import 'widgets/common.dart';
 
 /// Main screen with bottom navigation tabs.
@@ -15,7 +16,7 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   static const _tabs = <Widget>[
-    _Placeholder(title: 'Stock', icon: Icons.inventory_2_outlined),
+    StockScreen(),
     _Placeholder(title: 'Purchases', icon: Icons.add_shopping_cart_outlined),
     _Placeholder(title: 'Sales', icon: Icons.point_of_sale_outlined),
     MoreScreen(),
