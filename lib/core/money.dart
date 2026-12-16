@@ -21,6 +21,20 @@ class Money {
     return _withDecimals.format(paise / 100);
   }
 
+  /// Short form for chart axes, in Indian units: ₹950, ₹12.5k, ₹3.2L, ₹1.1Cr.
+  static String compact(int paise) {
+    final r = paise / 100;
+    String trim(double v) {
+      final s = v.toStringAsFixed(v >= 100 ? 0 : 1);
+      return s.endsWith('.0') ? s.substring(0, s.length - 2) : s;
+    }
+
+    if (r < 1000) return '₹${r.round()}';
+    if (r < 100000) return '₹${trim(r / 1000)}k';
+    if (r < 10000000) return '₹${trim(r / 100000)}L';
+    return '₹${trim(r / 10000000)}Cr';
+  }
+
   /// Plain number for text fields, e.g. 18050 -> "180.50", 18000 -> "180".
   static String toInput(int paise) {
     final sign = paise < 0 ? '-' : '';

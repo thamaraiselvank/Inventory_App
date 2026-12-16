@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/money.dart';
 import '../../core/theme.dart';
+import '../../data/insights_repository.dart';
 import '../../data/models.dart';
 import '../../data/product_repository.dart';
 import '../../state/app_store.dart';
@@ -59,6 +61,29 @@ class _StockScreenState extends State<StockScreen> {
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
+          if (_query.isEmpty)
+            Loader<DashboardTotals>(
+              load: store.insights.dashboard,
+              builder: (context, d) => Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Card(
+                  color: scheme.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    child: Row(
+                      children: [
+                        _SummaryCell(
+                          label: d.todayBills == 1 ? "Today's sales · 1 bill" : "Today's sales · ${d.todayBills} bills",
+                          value: Money.format(d.todaySalesPaise),
+                        ),
+                        _SummaryCell(label: 'Sales this month', value: Money.format(d.monthSalesPaise)),
+                        _SummaryCell(label: 'Bought this month', value: Money.format(d.monthPurchasesPaise)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Loader<({int total, int low, int out})>(
             load: store.products.counts,
             builder: (context, c) => Padding(
@@ -195,6 +220,42 @@ class _FilterCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryCell extends StatelessWidget {
+  const _SummaryCell({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: text.titleMedium?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Text(
+              label,
+              style: text.labelSmall?.copyWith(color: scheme.onPrimaryContainer),
+              maxLines: 2,
+            ),
+          ],
         ),
       ),
     );

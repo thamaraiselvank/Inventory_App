@@ -124,11 +124,18 @@ void main() {
       await tester.tap(find.text('Stock').last);
       await settle(tester);
       expect(find.text('18'), findsOneWidget);
+      expect(find.text("Today's sales · 1 bill"), findsOneWidget);
+      expect(find.text('₹500'), findsNWidgets(2), reason: 'today and this month');
 
       // Product detail and More tab render.
       await tester.tap(find.text('Tiffin Box (3 tier)'));
       await settle(tester);
       expect(find.text('In stock'), findsOneWidget);
+      expect(find.text('₹180 / piece'), findsWidgets, reason: 'average and last cost');
+      await scrollTo(tester, find.text('Bought from Sri Murugan Steels'));
+      expect(find.text('Sold'), findsOneWidget);
+      expect(find.text('Stock 18'), findsOneWidget);
+      expect(find.text('Stock 20'), findsOneWidget);
       await tester.pageBack();
       await settle(tester);
       await tester.tap(find.text('More'));

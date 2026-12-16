@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../core/theme.dart';
+import '../state/app_store.dart';
 import 'more/more_screen.dart';
 import 'purchase/purchase_form_screen.dart';
 import 'purchase/purchases_screen.dart';
@@ -54,8 +57,8 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2),
+            icon: _StockIcon(Icons.inventory_2_outlined),
+            selectedIcon: _StockIcon(Icons.inventory_2),
             label: 'Stock',
           ),
           NavigationDestination(
@@ -75,6 +78,40 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Stock tab icon with a badge counting low and out-of-stock products.
+class _StockIcon extends StatefulWidget {
+  const _StockIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  State<_StockIcon> createState() => _StockIconState();
+}
+
+class _StockIconState extends State<_StockIcon> {
+  int? _revision;
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = context.watch<AppStore>();
+    if (store.revision != _revision) {
+      _revision = store.revision;
+      store.products.counts().then((c) {
+        if (mounted && c.low + c.out != _count) setState(() => _count = c.low + c.out);
+      });
+    }
+    return Badge(
+      isLabelVisible: _count > 0,
+      label: Text('$_count'),
+      backgroundColor: StockColors.low(Theme.of(context).colorScheme),
+      // Dark-mode orange is light, so it needs dark text to stay readable.
+      textColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.white,
+      child: Icon(widget.icon),
     );
   }
 }
