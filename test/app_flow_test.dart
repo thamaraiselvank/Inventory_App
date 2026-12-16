@@ -124,7 +124,7 @@ void main() {
       await tester.tap(find.text('Stock').last);
       await settle(tester);
       expect(find.text('18'), findsOneWidget);
-      expect(find.text("Today's sales · 1 bill"), findsOneWidget);
+      expect(find.text("Today's sales\n1 bill"), findsOneWidget);
       expect(find.text('₹500'), findsNWidgets(2), reason: 'today and this month');
 
       // Product detail and More tab render.
@@ -138,6 +138,19 @@ void main() {
       expect(find.text('Stock 20'), findsOneWidget);
       await tester.pageBack();
       await settle(tester);
+      // Reports tab: sales, profit and top seller for this month.
+      await tester.tap(find.text('Reports'));
+      await settle(tester);
+      expect(find.text('₹500'), findsWidgets, reason: 'sales this month');
+      expect(find.text('₹140'), findsOneWidget, reason: 'profit = 500 - 2 x 180');
+      await scrollTo(tester, find.text('All products: bought, sold, profit'));
+      expect(find.text('2 pcs sold'), findsOneWidget);
+      await tester.tap(find.text('All products: bought, sold, profit'));
+      await settle(tester);
+      expect(find.text('Product report'), findsOneWidget);
+      await tester.pageBack();
+      await settle(tester);
+
       await tester.tap(find.text('More'));
       await settle(tester);
       await tester.tap(find.text('Suppliers'));

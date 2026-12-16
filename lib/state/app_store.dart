@@ -7,6 +7,7 @@ import '../data/insights_repository.dart';
 import '../data/models.dart';
 import '../data/product_repository.dart';
 import '../data/purchase_repository.dart';
+import '../data/report_repository.dart';
 import '../data/settings_repository.dart';
 import '../data/shop_repository.dart';
 import '../data/supplier_repository.dart';
@@ -22,7 +23,8 @@ class AppStore extends ChangeNotifier {
         purchases = PurchaseRepository(database.db),
         sales = SaleRepository(database.db),
         adjustments = AdjustmentRepository(database.db),
-        insights = InsightsRepository(database.db);
+        insights = InsightsRepository(database.db),
+        reports = ReportRepository(database.db);
 
   final AppDatabase database;
   final SettingsRepository settings;
@@ -33,6 +35,7 @@ class AppStore extends ChangeNotifier {
   final SaleRepository sales;
   final AdjustmentRepository adjustments;
   final InsightsRepository insights;
+  final ReportRepository reports;
 
   int _revision = 0;
   int get revision => _revision;

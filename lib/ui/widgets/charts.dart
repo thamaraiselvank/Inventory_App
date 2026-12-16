@@ -177,12 +177,15 @@ const double _leftAxis = 44; // room for y labels
 const double _bottomAxis = 20; // room for x labels
 const double _top = 6;
 
-/// "Nice" axis maximum: 1, 2 or 5 x a power of ten, at least [v].
+/// "Nice" axis maximum at least [v] (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8 or 10
+/// x a power of ten) so the tallest bar uses most of the height. All steps
+/// are even, so the halfway gridline is a round number too.
 int _niceMax(int v) {
   if (v <= 0) return 1;
   final exp = math.pow(10, (math.log(v) / math.ln10).floor()).toInt();
-  for (final m in [1, 2, 5, 10]) {
-    if (m * exp >= v) return m * exp;
+  if (exp < 10) return v + v % 2;
+  for (final m in [10, 15, 20, 25, 30, 40, 50, 60, 80, 100]) {
+    if (m * exp ~/ 10 >= v) return m * exp ~/ 10;
   }
   return 10 * exp;
 }

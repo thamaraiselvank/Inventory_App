@@ -126,10 +126,18 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
-**Status (2026-12-16):** Phases 0–3 done and pushed; test APK v0.3.0 handed to the user for feedback.
-Next: Phase 4. Current bottom tabs: Stock · Purchase · Sale · More (Suppliers, Stock adjustments,
-Shop details, Theme). Add a Reports tab in Phase 5. Products are added from the Stock tab, not a
-separate Products tab.
+**Status (2026-12-16):** Phases 0–5 done and pushed; test APK v0.5.0 handed to the user for feedback.
+Next: Phase 6 (pick items with the user). Bottom tabs: Stock · Purchase · Sale · Reports · More
+(Suppliers, Stock adjustments, Shop details, Theme). Products are added from the Stock tab.
+
+**How costs and profit are calculated (keep consistent everywhere):**
+- Average cost of a product = total purchase cost ÷ total quantity bought, over *all* purchases.
+  Opening stock has no cost; a product never bought in the app has no known cost.
+- Profit for a period = sales value − quantity sold × average cost. Sales of products with no
+  known cost are left out of profit and shown separately ("Excludes ₹X with no cost").
+- Stock value = current stock × average cost (products without cost are counted, not valued).
+- Charts follow the dataviz rules: single hue for single series, thin rounded bars, 2px lines,
+  8px markers, tap shows the value, text never in the series colour.
 
 ### Phase 0 — Foundation
 - Choose and set up the tech stack (see "Tech stack" below), project structure, linting, tests.

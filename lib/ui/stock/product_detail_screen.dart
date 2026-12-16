@@ -209,7 +209,7 @@ class _ProductDetailView extends StatelessWidget {
                   value: '${Qty.format(s.soldMilli)} ${unit.short}',
                   detail: s.soldMilli == 0
                       ? null
-                      : '${Money.format(s.soldPaise)} · last ${Dates.friendly(s.lastSaleDate!)}',
+                      : '${Money.format(s.soldPaise)} · last sale: ${Dates.friendly(s.lastSaleDate!)}',
                 ),
                 _InfoRow(
                   label: 'Opening stock',
@@ -296,7 +296,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
-          Flexible(
+          Expanded(
             flex: 2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,

@@ -73,7 +73,7 @@ class _StockScreenState extends State<StockScreen> {
                     child: Row(
                       children: [
                         _SummaryCell(
-                          label: d.todayBills == 1 ? "Today's sales · 1 bill" : "Today's sales · ${d.todayBills} bills",
+                          label: "Today's sales\n${d.todayBills} bill${d.todayBills == 1 ? '' : 's'}",
                           value: Money.format(d.todaySalesPaise),
                         ),
                         _SummaryCell(label: 'Sales this month', value: Money.format(d.monthSalesPaise)),

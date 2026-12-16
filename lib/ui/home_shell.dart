@@ -6,6 +6,7 @@ import '../state/app_store.dart';
 import 'more/more_screen.dart';
 import 'purchase/purchase_form_screen.dart';
 import 'purchase/purchases_screen.dart';
+import 'reports/reports_screen.dart';
 import 'sale/sale_form_screen.dart';
 import 'sale/sales_screen.dart';
 import 'stock/product_form_screen.dart';
@@ -26,6 +27,7 @@ class _HomeShellState extends State<HomeShell> {
     StockScreen(),
     PurchasesScreen(),
     SalesScreen(),
+    ReportsScreen(),
     MoreScreen(),
   ];
 
@@ -70,6 +72,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.point_of_sale_outlined),
             selectedIcon: Icon(Icons.point_of_sale),
             label: 'Sale',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights),
+            label: 'Reports',
           ),
           NavigationDestination(
             icon: Icon(Icons.menu),
