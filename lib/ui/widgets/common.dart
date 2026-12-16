@@ -108,7 +108,7 @@ class Tag extends StatelessWidget {
 void showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(milliseconds: 2500)));
 }
 
 /// Shows an [AppException] message as is, anything else as a generic error.

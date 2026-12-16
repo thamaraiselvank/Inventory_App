@@ -7,6 +7,7 @@ import '../../data/app_exception.dart';
 import '../../data/models.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
+import '../widgets/save_bar.dart';
 
 /// Add a new product or edit an existing one.
 class ProductFormScreen extends StatefulWidget {
@@ -133,6 +134,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
+      bottomNavigationBar: BottomActionBar(
+        label: _editing ? 'Save changes' : 'Add product',
+        onPressed: _saving ? null : _save,
+      ),
       appBar: AppBar(title: Text(_editing ? 'Edit product' : 'Add product')),
       body: SafeArea(
         child: Form(
@@ -262,11 +267,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   if (v == null || v.trim().isEmpty) return null;
                   return Money.parse(v) == null ? 'Enter a valid amount' : null;
                 },
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_editing ? 'Save changes' : 'Add product'),
               ),
             ],
           ),

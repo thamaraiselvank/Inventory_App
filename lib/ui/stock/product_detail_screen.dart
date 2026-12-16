@@ -5,6 +5,7 @@ import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
 import '../../state/app_store.dart';
+import '../adjustments/adjustment_form_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
 import 'product_form_screen.dart';
@@ -43,6 +44,11 @@ class _ProductDetailView extends StatelessWidget {
     final store = context.read<AppStore>();
     try {
       switch (action) {
+        case 'adjust':
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => AdjustmentFormScreen(product: product)),
+          );
         case 'inactive':
           await store.write(() => store.products.setActive(product.id!, false));
           if (context.mounted) showMessage(context, '${product.name} marked inactive');
@@ -87,6 +93,7 @@ class _ProductDetailView extends StatelessWidget {
           PopupMenuButton<String>(
             onSelected: (a) => _onMenu(context, a),
             itemBuilder: (_) => [
+              const PopupMenuItem(value: 'adjust', child: Text('Adjust stock')),
               if (p.active)
                 const PopupMenuItem(value: 'inactive', child: Text('Mark inactive'))
               else

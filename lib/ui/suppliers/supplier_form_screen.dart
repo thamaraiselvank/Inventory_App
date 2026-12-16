@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/models.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
+import '../widgets/save_bar.dart';
 
 /// Add or edit a supplier. Pops with the supplier id when saved.
 class SupplierFormScreen extends StatefulWidget {
@@ -77,6 +78,10 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: BottomActionBar(
+        label: _editing ? 'Save changes' : 'Add supplier',
+        onPressed: _saving ? null : _save,
+      ),
       appBar: AppBar(title: Text(_editing ? 'Edit supplier' : 'Add supplier')),
       body: SafeArea(
         child: Form(
@@ -125,11 +130,6 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
                   labelText: 'Notes',
                   prefixIcon: Icon(Icons.notes_outlined),
                 ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_editing ? 'Save changes' : 'Add supplier'),
               ),
             ],
           ),

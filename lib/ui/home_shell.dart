@@ -1,9 +1,12 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'more/more_screen.dart';
+import 'purchase/purchase_form_screen.dart';
 import 'purchase/purchases_screen.dart';
+import 'sale/sale_form_screen.dart';
+import 'sale/sales_screen.dart';
+import 'stock/product_form_screen.dart';
 import 'stock/stock_screen.dart';
-import 'widgets/common.dart';
 
 /// Main screen with bottom navigation tabs.
 class HomeShell extends StatefulWidget {
@@ -19,14 +22,33 @@ class _HomeShellState extends State<HomeShell> {
   static const _tabs = <Widget>[
     StockScreen(),
     PurchasesScreen(),
-    _Placeholder(title: 'Sales', icon: Icons.point_of_sale_outlined),
+    SalesScreen(),
     MoreScreen(),
   ];
+
+  /// The main action button for the current tab. It lives here (not in the
+  /// tab screens) so that snack bars push it up instead of covering it.
+  Widget? _fab() {
+    final (String label, Widget Function() screen)? action = switch (_index) {
+      0 => ('Add product', () => const ProductFormScreen()),
+      1 => ('New purchase', () => const PurchaseFormScreen()),
+      2 => ('New sale', () => const SaleFormScreen()),
+      _ => null,
+    };
+    if (action == null) return null;
+    return FloatingActionButton.extended(
+      key: ValueKey(action.$1),
+      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => action.$2())),
+      icon: const Icon(Icons.add),
+      label: Text(action.$1),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
+      floatingActionButton: _fab(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
@@ -53,21 +75,6 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.title, required this.icon});
-
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: EmptyState(icon: icon, title: '$title coming soon'),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/pickers.dart';
+import '../widgets/save_bar.dart';
 import 'purchase_line_sheet.dart';
 
 /// Record a new purchase, or edit an existing one.
@@ -196,7 +197,7 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: _SaveBar(
+      bottomNavigationBar: SaveBar(
         label: 'Total',
         totalPaise: _total,
         buttonLabel: _editing ? 'Save changes' : 'Save purchase',
@@ -256,48 +257,3 @@ class _LineCard extends StatelessWidget {
   }
 }
 
-/// Bottom bar with a total and the main save button.
-class _SaveBar extends StatelessWidget {
-  const _SaveBar({
-    required this.label,
-    required this.totalPaise,
-    required this.buttonLabel,
-    required this.onPressed,
-  });
-
-  final String label;
-  final int totalPaise;
-  final String buttonLabel;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(label, style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                    Text(Money.format(totalPaise),
-                        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  ],
-                ),
-              ),
-              FilledButton(onPressed: onPressed, child: Text(buttonLabel)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

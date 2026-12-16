@@ -1,0 +1,213 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/money.dart';
+import '../../core/qty.dart';
+import '../../core/theme.dart';
+import '../../data/models.dart';
+
+/// Bottom sheet to enter quantity and price for one sold product.
+///
+/// [availableMilli] is the stock that can be sold in this bill (current
+/// stock, plus what this bill already took when editing a saved sale).
+Future<SaleLine?> editSaleLine(
+  BuildContext context, {
+  required Product product,
+  required int availableMilli,
+  SaleLine? initial,
+}) {
+  return showModalBottomSheet<SaleLine>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => _SaleLineSheet(product: product, availableMilli: availableMilli, initial: initial),
+  );
+}
+
+class _SaleLineSheet extends StatefulWidget {
+  const _SaleLineSheet({required this.product, required this.availableMilli, this.initial});
+
+  final Product product;
+  final int availableMilli;
+  final SaleLine? initial;
+
+  @override
+  State<_SaleLineSheet> createState() => _SaleLineSheetState();
+}
+
+class _SaleLineSheetState extends State<_SaleLineSheet> {
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _qty;
+  late final TextEditingController _rate;
+  late final TextEditingController _total;
+  bool _totalEdited = false;
+
+  Product get _p => widget.product;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.initial;
+    _qty = TextEditingController(text: l == null ? (_p.unit.allowsDecimal ? '' : '1') : Qty.format(l.qtyMilli));
+    _rate = TextEditingController(
+      text: l != null
+          ? Money.toInput(l.ratePaise)
+          : (_p.sellingPricePaise == null ? '' : Money.toInput(_p.sellingPricePaise!)),
+    );
+    _total = TextEditingController();
+    if (l != null) {
+      _total.text = Money.toInput(l.totalPaise);
+      final auto = _autoTotal();
+      _totalEdited = auto != null && auto != l.totalPaise;
+    } else {
+      final t = _autoTotal();
+      if (t != null) _total.text = Money.toInput(t);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_qty, _rate, _total]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  int? _autoTotal() {
+    final qty = Qty.parse(_qty.text, allowDecimal: _p.unit.allowsDecimal);
+    final rate = Money.parse(_rate.text);
+    if (qty == null || rate == null) return null;
+    return Money.times(rate, qty);
+  }
+
+  void _recalc() {
+    if (_totalEdited) {
+      setState(() {});
+      return;
+    }
+    final t = _autoTotal();
+    setState(() => _total.text = t == null ? '' : Money.toInput(t));
+  }
+
+  void _submit() {
+    if (!_form.currentState!.validate()) return;
+    final qty = Qty.parse(_qty.text, allowDecimal: _p.unit.allowsDecimal)!;
+    final rate = Money.parse(_rate.text)!;
+    Navigator.pop(
+      context,
+      SaleLine(
+        productId: _p.id!,
+        qtyMilli: qty,
+        ratePaise: rate,
+        totalPaise: Money.parse(_total.text) ?? _autoTotal() ?? 0,
+        productName: _p.displayName,
+        productCode: _p.code,
+        productUnit: _p.unit,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final available = widget.availableMilli;
+    final availColor = available <= 0 ? StockColors.out(scheme) : scheme.primary;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_p.displayName, style: text.titleLarge),
+              Text(_p.code, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: availColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.inventory_2_outlined, color: availColor, size: 20),
+                    const SizedBox(width: 10),
+                    Text('Available: ', style: text.bodyMedium),
+                    Text(
+                      '${Qty.format(available)} ${_p.unit.short}',
+                      style: text.titleMedium?.copyWith(color: availColor, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _qty,
+                autofocus: widget.initial == null,
+                keyboardType: TextInputType.numberWithOptions(decimal: _p.unit.allowsDecimal),
+                decoration: InputDecoration(labelText: 'Quantity sold *', suffixText: _p.unit.short),
+                onChanged: (_) => _recalc(),
+                validator: (v) {
+                  final q = Qty.parse(v ?? '', allowDecimal: _p.unit.allowsDecimal);
+                  if (q == null) return _p.unit.allowsDecimal ? 'Enter a quantity' : 'Enter a whole number';
+                  if (q <= 0) return 'Must be more than 0';
+                  if (q > available) {
+                    return 'Only ${Qty.format(available)} ${_p.unit.short} in stock';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _rate,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Selling price *',
+                  prefixText: '₹ ',
+                  suffixText: 'per ${_p.unit.key}',
+                ),
+                onChanged: (_) => _recalc(),
+                validator: (v) => Money.parse(v ?? '') == null ? 'Enter the price' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _total,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Amount',
+                  prefixText: '₹ ',
+                  helperText: _totalEdited ? 'Edited by you (discount / rounding)' : 'Change it to give a discount',
+                  suffixIcon: _totalEdited
+                      ? IconButton(
+                          tooltip: 'Recalculate',
+                          icon: const Icon(Icons.refresh),
+                          onPressed: () {
+                            _totalEdited = false;
+                            _recalc();
+                          },
+                        )
+                      : null,
+                ),
+                onChanged: (_) => setState(() => _totalEdited = true),
+                validator: (v) => (v != null && v.trim().isNotEmpty && Money.parse(v) == null)
+                    ? 'Enter a valid amount'
+                    : null,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: available <= 0 ? null : _submit,
+                child: Text(available <= 0
+                    ? 'Out of stock'
+                    : (widget.initial == null ? 'Add to sale' : 'Update item')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

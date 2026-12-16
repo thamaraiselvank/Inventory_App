@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/models.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
+import '../widgets/save_bar.dart';
 
 /// First-run shop setup, also used later to edit shop details.
 class ShopFormScreen extends StatefulWidget {
@@ -71,6 +72,10 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Scaffold(
+      bottomNavigationBar: BottomActionBar(
+        label: widget.firstRun ? 'Start using the app' : 'Save',
+        onPressed: _saving ? null : _save,
+      ),
       appBar: widget.firstRun ? null : AppBar(title: const Text('Shop details')),
       body: SafeArea(
         child: Form(
@@ -139,11 +144,6 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
                   labelText: 'GST number',
                   prefixIcon: Icon(Icons.receipt_long_outlined),
                 ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(widget.firstRun ? 'Start using the app' : 'Save'),
               ),
             ],
           ),

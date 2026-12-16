@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_store.dart';
+import '../adjustments/adjustments_screen.dart';
 import '../setup/shop_form_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../widgets/common.dart';
@@ -45,6 +46,17 @@ class MoreScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const SuppliersScreen()),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.tune),
+                  title: const Text('Stock adjustments'),
+                  subtitle: const Text('Damaged, lost, returned or recounted'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AdjustmentsScreen()),
                   ),
                 ),
               ],

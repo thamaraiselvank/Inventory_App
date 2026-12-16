@@ -8,7 +8,6 @@ import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
 import 'product_detail_screen.dart';
-import 'product_form_screen.dart';
 import 'stock_widgets.dart';
 
 /// Home tab: every product with its current stock, searchable.
@@ -50,15 +49,6 @@ class _StockScreenState extends State<StockScreen> {
             ],
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'add-product',
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const ProductFormScreen()),
-        ),
-        icon: const Icon(Icons.add),
-        label: const Text('Add product'),
       ),
       body: Column(
         children: [
