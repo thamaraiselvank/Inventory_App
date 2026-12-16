@@ -113,7 +113,11 @@ void showMessage(BuildContext context, String message) {
 
 /// Shows an [AppException] message as is, anything else as a generic error.
 void showError(BuildContext context, Object error) {
-  final msg = error is AppException ? error.message : 'Something went wrong: $error';
+  final msg = switch (error) {
+    AppException e => e.message,
+    String s => s,
+    _ => 'Something went wrong: $error',
+  };
   final scheme = Theme.of(context).colorScheme;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

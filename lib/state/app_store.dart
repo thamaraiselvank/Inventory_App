@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import '../data/product_repository.dart';
+import '../data/purchase_repository.dart';
 import '../data/settings_repository.dart';
 import '../data/shop_repository.dart';
+import '../data/supplier_repository.dart';
 
 /// Central app state. Screens read data through the repositories and listen
 /// to this store; every write bumps [revision] so open lists reload.
@@ -12,12 +14,16 @@ class AppStore extends ChangeNotifier {
   AppStore(this.database)
       : settings = SettingsRepository(database.db),
         shops = ShopRepository(database.db),
-        products = ProductRepository(database.db);
+        products = ProductRepository(database.db),
+        suppliers = SupplierRepository(database.db),
+        purchases = PurchaseRepository(database.db);
 
   final AppDatabase database;
   final SettingsRepository settings;
   final ShopRepository shops;
   final ProductRepository products;
+  final SupplierRepository suppliers;
+  final PurchaseRepository purchases;
 
   int _revision = 0;
   int get revision => _revision;

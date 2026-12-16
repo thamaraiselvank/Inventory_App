@@ -64,8 +64,8 @@ class ProductRepository {
   Future<Product?> findByCode(String code, {int? excludeId}) async {
     final rows = await _db.rawQuery(
       'SELECT p.*, ${StockLedger.stockSql} AS stock_milli FROM products p '
-      'WHERE p.code_norm = ? AND p.id IS NOT ?',
-      [Product.normalizeCode(code), excludeId],
+      'WHERE p.code_norm = ?${excludeId == null ? '' : ' AND p.id <> ?'}',
+      [Product.normalizeCode(code), ?excludeId],
     );
     return rows.isEmpty ? null : Product.fromRow(rows.first);
   }

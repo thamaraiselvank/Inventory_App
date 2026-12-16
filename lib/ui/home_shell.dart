@@ -1,6 +1,7 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
 import 'more/more_screen.dart';
+import 'purchase/purchases_screen.dart';
 import 'stock/stock_screen.dart';
 import 'widgets/common.dart';
 
@@ -17,7 +18,7 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _tabs = <Widget>[
     StockScreen(),
-    _Placeholder(title: 'Purchases', icon: Icons.add_shopping_cart_outlined),
+    PurchasesScreen(),
     _Placeholder(title: 'Sales', icon: Icons.point_of_sale_outlined),
     MoreScreen(),
   ];

@@ -109,13 +109,16 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     setState(() => _saving = true);
     try {
+      int id;
       if (_editing) {
         await store.write(() => store.products.update(product));
+        id = product.id!;
       } else {
-        await store.write(() => store.products.insert(product));
+        id = await store.write(() => store.products.insert(product));
       }
       if (!mounted) return;
-      Navigator.pop(context, true);
+      // Returns the product id so pickers can select a just-added product.
+      Navigator.pop(context, id);
       showMessage(context, _editing ? 'Product updated' : '${product.name} added');
     } on AppException catch (e) {
       if (mounted) showError(context, e);
