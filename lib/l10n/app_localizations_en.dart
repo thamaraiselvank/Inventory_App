@@ -1157,4 +1157,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreOnNewPhone => 'New phone? Restore from a backup';
+
+  @override
+  String get reportSummary => 'Summary';
+
+  @override
+  String get reportPeriod => 'Period';
+
+  @override
+  String get reportCreated => 'Created on';
+
+  @override
+  String reportCreatedOn(Object date) {
+    return 'Created on $date';
+  }
+
+  @override
+  String get billsLabel => 'Bills';
+
+  @override
+  String get salesWithNoCost => 'Sales with no cost (not in profit)';
+
+  @override
+  String get purchaseBills => 'Purchase bills';
+
+  @override
+  String get reportProducts => 'Products';
+
+  @override
+  String get reportStockNow => 'Stock now';
+
+  @override
+  String get colCode => 'Code';
+
+  @override
+  String get colUnit => 'Unit';
+
+  @override
+  String get colBoughtQty => 'Bought qty';
+
+  @override
+  String get colBoughtValue => 'Bought ₹';
+
+  @override
+  String get colSoldQty => 'Sold qty';
+
+  @override
+  String get colSalesValue => 'Sales ₹';
+
+  @override
+  String get colSaleNo => 'Sale #';
+
+  @override
+  String get colQty => 'Qty';
+
+  @override
+  String get colRate => 'Rate';
+
+  @override
+  String get colRatePer => 'Rate per';
+
+  @override
+  String get colWeightKg => 'Weight (kg)';
+
+  @override
+  String pageOf(Object page, Object total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String billNoValue(Object no) {
+    return 'Bill no. $no';
+  }
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get item => 'Item';
+
+  @override
+  String get billThanks => 'Thank you! Please visit again.';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get exportReport => 'Export this report';
+
+  @override
+  String get exportExcel => 'Excel sheet (.xlsx)';
+
+  @override
+  String get exportExcelHint =>
+      'Products, sales, purchases and stock, ready to sort and total';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfHint =>
+      'Summary and product table, ready to print or send';
+
+  @override
+  String get preparing => 'Preparing…';
+
+  @override
+  String get bill => 'Bill';
+
+  @override
+  String get printBill => 'Print bill';
+
+  @override
+  String get printBillHint => 'Choose a printer, or save as PDF';
+
+  @override
+  String get shareBill => 'Send bill';
+
+  @override
+  String get shareBillHint => 'WhatsApp, email and more';
+
+  @override
+  String get printOrSendBill => 'Print or send bill';
 }

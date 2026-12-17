@@ -1167,4 +1167,128 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get restoreOnNewPhone =>
       'புதிய ஃபோனா? காப்புப் பிரதியிலிருந்து மீட்டெடு';
+
+  @override
+  String get reportSummary => 'சுருக்கம்';
+
+  @override
+  String get reportPeriod => 'காலம்';
+
+  @override
+  String get reportCreated => 'உருவாக்கிய தேதி';
+
+  @override
+  String reportCreatedOn(Object date) {
+    return '$date அன்று உருவாக்கப்பட்டது';
+  }
+
+  @override
+  String get billsLabel => 'பில்கள்';
+
+  @override
+  String get salesWithNoCost =>
+      'அடக்க விலை இல்லாத விற்பனை (லாபத்தில் சேர்க்கவில்லை)';
+
+  @override
+  String get purchaseBills => 'கொள்முதல் பில்கள்';
+
+  @override
+  String get reportProducts => 'பொருட்கள்';
+
+  @override
+  String get reportStockNow => 'தற்போதைய இருப்பு';
+
+  @override
+  String get colCode => 'குறியீடு';
+
+  @override
+  String get colUnit => 'அலகு';
+
+  @override
+  String get colBoughtQty => 'வாங்கிய அளவு';
+
+  @override
+  String get colBoughtValue => 'வாங்கியது ₹';
+
+  @override
+  String get colSoldQty => 'விற்ற அளவு';
+
+  @override
+  String get colSalesValue => 'விற்பனை ₹';
+
+  @override
+  String get colSaleNo => 'விற்பனை #';
+
+  @override
+  String get colQty => 'அளவு';
+
+  @override
+  String get colRate => 'விலை';
+
+  @override
+  String get colRatePer => 'விலை அலகு';
+
+  @override
+  String get colWeightKg => 'எடை (கிலோ)';
+
+  @override
+  String pageOf(Object page, Object total) {
+    return 'பக்கம் $page / $total';
+  }
+
+  @override
+  String billNoValue(Object no) {
+    return 'பில் எண் $no';
+  }
+
+  @override
+  String get customer => 'வாடிக்கையாளர்';
+
+  @override
+  String get item => 'பொருள்';
+
+  @override
+  String get billThanks => 'நன்றி! மீண்டும் வருக.';
+
+  @override
+  String get export => 'ஏற்றுமதி';
+
+  @override
+  String get exportReport => 'இந்த அறிக்கையை ஏற்றுமதி செய்';
+
+  @override
+  String get exportExcel => 'எக்செல் தாள் (.xlsx)';
+
+  @override
+  String get exportExcelHint =>
+      'பொருட்கள், விற்பனை, கொள்முதல், இருப்பு — வரிசைப்படுத்தவும் கூட்டவும் தயார்';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfHint =>
+      'சுருக்கமும் பொருள் அட்டவணையும் — அச்சிட அல்லது அனுப்பத் தயார்';
+
+  @override
+  String get preparing => 'தயாராகிறது…';
+
+  @override
+  String get bill => 'பில்';
+
+  @override
+  String get printBill => 'பில் அச்சிடு';
+
+  @override
+  String get printBillHint =>
+      'அச்சுப்பொறியைத் தேர்வு செய், அல்லது PDF ஆகச் சேமி';
+
+  @override
+  String get shareBill => 'பில் அனுப்பு';
+
+  @override
+  String get shareBillHint => 'WhatsApp, மின்னஞ்சல் மற்றும் பல';
+
+  @override
+  String get printOrSendBill => 'பில் அச்சிடு அல்லது அனுப்பு';
 }

@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
+import '../widgets/export_actions.dart';
 import '../widgets/pickers.dart';
 import '../widgets/save_bar.dart';
 import 'sale_line_sheet.dart';
@@ -123,16 +124,29 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
     );
     setState(() => _saving = true);
     try {
+      var id = sale.id;
       if (_editing) {
         await store.write(() => store.sales.update(sale));
       } else {
-        await store.write(() => store.sales.create(sale));
+        id = await store.write(() => store.sales.create(sale));
       }
       if (!mounted) return;
-      Navigator.pop(context, true);
+      // The form closes; the bill is opened from the screen underneath.
+      final nav = Navigator.of(context);
+      nav.pop(true);
+      final below = nav.context;
+      if (!below.mounted) return;
       showMessage(
-        context,
+        below,
         _editing ? l.saleUpdated : l.saleSaved(Money.format(_total)),
+        action: SnackBarAction(
+          label: l.bill,
+          onPressed: () async {
+            final saved = await store.sales.get(id!);
+            if (saved == null || !below.mounted) return;
+            await billActions(below, saved);
+          },
+        ),
       );
     } catch (e) {
       if (mounted) showError(context, e);

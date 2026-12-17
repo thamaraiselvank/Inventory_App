@@ -106,13 +106,14 @@ class Tag extends StatelessWidget {
   }
 }
 
-void showMessage(BuildContext context, String message) {
+void showMessage(BuildContext context, String message, {SnackBarAction? action}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        duration: const Duration(milliseconds: 2500),
+        action: action,
+        duration: Duration(milliseconds: action == null ? 2500 : 5000),
       ),
     );
 }

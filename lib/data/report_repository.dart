@@ -91,6 +91,62 @@ class SlowMover {
   final int? daysSinceSale;
 }
 
+/// One sold item, for exports.
+class SaleLineRow {
+  const SaleLineRow({
+    required this.date,
+    required this.saleId,
+    required this.billNo,
+    required this.customer,
+    required this.code,
+    required this.product,
+    required this.unit,
+    required this.qtyMilli,
+    required this.ratePaise,
+    required this.totalPaise,
+  });
+
+  final String date;
+  final int saleId;
+  final String? billNo;
+  final String? customer;
+  final String code;
+  final String product;
+  final StockUnit unit;
+  final int qtyMilli;
+  final int ratePaise;
+  final int totalPaise;
+}
+
+/// One bought item, for exports.
+class PurchaseLineRow {
+  const PurchaseLineRow({
+    required this.date,
+    required this.supplier,
+    required this.billNo,
+    required this.code,
+    required this.product,
+    required this.unit,
+    required this.qtyMilli,
+    required this.priceBasis,
+    required this.weightMilli,
+    required this.ratePaise,
+    required this.totalPaise,
+  });
+
+  final String date;
+  final String supplier;
+  final String? billNo;
+  final String code;
+  final String product;
+  final StockUnit unit;
+  final int qtyMilli;
+  final PriceBasis priceBasis;
+  final int? weightMilli;
+  final int ratePaise;
+  final int totalPaise;
+}
+
 class SupplierTotal {
   const SupplierTotal(this.supplierId, this.name, this.purchaseCount, this.totalPaise);
 
@@ -250,6 +306,67 @@ class ReportRepository {
         last == null ? null : todayDate.difference(Dates.fromStore(last)).inDays,
       );
     }).toList();
+  }
+
+  static const _productLabel =
+      "p.name || CASE WHEN p.size IS NULL THEN '' ELSE ' (' || p.size || ')' END";
+
+  /// Every sold item in [range], oldest first.
+  Future<List<SaleLineRow>> saleLines(DateRange range) async {
+    final rows = await _db.rawQuery('''
+      SELECT s.date, s.id AS sale_id, s.bill_no, s.customer_name, p.code, $_productLabel AS product,
+             p.unit, sl.qty_milli, sl.rate_paise, sl.total_paise
+        FROM sale_lines sl
+        JOIN sales s ON s.id = sl.sale_id
+        JOIN products p ON p.id = sl.product_id
+       WHERE s.date BETWEEN ? AND ?
+       ORDER BY s.date, s.id, sl.id
+    ''', [_from(range), _to(range)]);
+    return [
+      for (final r in rows)
+        SaleLineRow(
+          date: r['date'] as String,
+          saleId: r['sale_id'] as int,
+          billNo: r['bill_no'] as String?,
+          customer: r['customer_name'] as String?,
+          code: r['code'] as String,
+          product: r['product'] as String,
+          unit: StockUnit.fromKey(r['unit'] as String),
+          qtyMilli: r['qty_milli'] as int,
+          ratePaise: r['rate_paise'] as int,
+          totalPaise: r['total_paise'] as int,
+        ),
+    ];
+  }
+
+  /// Every bought item in [range], oldest first.
+  Future<List<PurchaseLineRow>> purchaseLines(DateRange range) async {
+    final rows = await _db.rawQuery('''
+      SELECT pu.date, su.name AS supplier, pu.bill_no, p.code, $_productLabel AS product, p.unit,
+             pl.qty_milli, pl.price_basis, pl.weight_milli, pl.rate_paise, pl.total_paise
+        FROM purchase_lines pl
+        JOIN purchases pu ON pu.id = pl.purchase_id
+        JOIN suppliers su ON su.id = pu.supplier_id
+        JOIN products p ON p.id = pl.product_id
+       WHERE pu.date BETWEEN ? AND ?
+       ORDER BY pu.date, pu.id, pl.id
+    ''', [_from(range), _to(range)]);
+    return [
+      for (final r in rows)
+        PurchaseLineRow(
+          date: r['date'] as String,
+          supplier: r['supplier'] as String,
+          billNo: r['bill_no'] as String?,
+          code: r['code'] as String,
+          product: r['product'] as String,
+          unit: StockUnit.fromKey(r['unit'] as String),
+          qtyMilli: r['qty_milli'] as int,
+          priceBasis: PriceBasis.fromKey(r['price_basis'] as String),
+          weightMilli: r['weight_milli'] as int?,
+          ratePaise: r['rate_paise'] as int,
+          totalPaise: r['total_paise'] as int,
+        ),
+    ];
   }
 
   /// Purchase totals per supplier in [range], largest first.

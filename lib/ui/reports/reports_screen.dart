@@ -12,6 +12,7 @@ import '../stock/product_detail_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../widgets/charts.dart';
 import '../widgets/common.dart';
+import '../widgets/export_actions.dart';
 import '../widgets/loader.dart';
 import '../widgets/pickers.dart';
 import 'product_report_screen.dart';
@@ -50,7 +51,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final store = context.read<AppStore>();
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.tabReports)),
+      appBar: AppBar(
+        title: Text(l.tabReports),
+        actions: [
+          IconButton(
+            tooltip: l.export,
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => exportReport(context, _range),
+          ),
+        ],
+      ),
       body: Loader<_ReportData>(
         deps: [_range.from, _range.to, _slowDays],
         load: () => _load(store),

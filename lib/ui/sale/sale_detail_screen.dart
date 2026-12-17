@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
+import '../widgets/export_actions.dart';
 import '../widgets/loader.dart';
 import 'sale_form_screen.dart';
 
@@ -58,6 +59,11 @@ class SaleDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(l.saleNo(s.id!)),
             actions: [
+              IconButton(
+                tooltip: l.bill,
+                icon: const Icon(Icons.receipt_long_outlined),
+                onPressed: () => billActions(context, s),
+              ),
               IconButton(
                 tooltip: l.edit,
                 icon: const Icon(Icons.edit_outlined),
@@ -113,6 +119,12 @@ class SaleDetailScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                onPressed: () => billActions(context, s),
+                icon: const Icon(Icons.print_outlined),
+                label: Text(l.printOrSendBill),
               ),
               SectionLabel(l.itemCount(s.lines.length)),
               Card(

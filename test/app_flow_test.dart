@@ -162,6 +162,8 @@ void main() {
       await settle(tester);
       await tester.pageBack();
       await settle(tester);
+      await tester.ensureVisible(find.text('Stock adjustments'));
+      await settle(tester);
       await tester.tap(find.text('Stock adjustments'));
       await settle(tester);
       expect(find.text('No adjustments'), findsOneWidget);

@@ -2077,6 +2077,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New phone? Restore from a backup'**
   String get restoreOnNewPhone;
+
+  /// No description provided for @reportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get reportSummary;
+
+  /// No description provided for @reportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get reportPeriod;
+
+  /// No description provided for @reportCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on'**
+  String get reportCreated;
+
+  /// No description provided for @reportCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on {date}'**
+  String reportCreatedOn(Object date);
+
+  /// No description provided for @billsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get billsLabel;
+
+  /// No description provided for @salesWithNoCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales with no cost (not in profit)'**
+  String get salesWithNoCost;
+
+  /// No description provided for @purchaseBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase bills'**
+  String get purchaseBills;
+
+  /// No description provided for @reportProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get reportProducts;
+
+  /// No description provided for @reportStockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock now'**
+  String get reportStockNow;
+
+  /// No description provided for @colCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get colCode;
+
+  /// No description provided for @colUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get colUnit;
+
+  /// No description provided for @colBoughtQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought qty'**
+  String get colBoughtQty;
+
+  /// No description provided for @colBoughtValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought ₹'**
+  String get colBoughtValue;
+
+  /// No description provided for @colSoldQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold qty'**
+  String get colSoldQty;
+
+  /// No description provided for @colSalesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales ₹'**
+  String get colSalesValue;
+
+  /// No description provided for @colSaleNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale #'**
+  String get colSaleNo;
+
+  /// No description provided for @colQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get colQty;
+
+  /// No description provided for @colRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get colRate;
+
+  /// No description provided for @colRatePer.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate per'**
+  String get colRatePer;
+
+  /// No description provided for @colWeightKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get colWeightKg;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String pageOf(Object page, Object total);
+
+  /// No description provided for @billNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill no. {no}'**
+  String billNoValue(Object no);
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @item.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get item;
+
+  /// No description provided for @billThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Please visit again.'**
+  String get billThanks;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @exportReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export this report'**
+  String get exportReport;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel sheet (.xlsx)'**
+  String get exportExcel;
+
+  /// No description provided for @exportExcelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Products, sales, purchases and stock, ready to sort and total'**
+  String get exportExcelHint;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary and product table, ready to print or send'**
+  String get exportPdfHint;
+
+  /// No description provided for @preparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get preparing;
+
+  /// No description provided for @bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get bill;
+
+  /// No description provided for @printBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Print bill'**
+  String get printBill;
+
+  /// No description provided for @printBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a printer, or save as PDF'**
+  String get printBillHint;
+
+  /// No description provided for @shareBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Send bill'**
+  String get shareBill;
+
+  /// No description provided for @shareBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp, email and more'**
+  String get shareBillHint;
+
+  /// No description provided for @printOrSendBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Print or send bill'**
+  String get printOrSendBill;
 }
 
 class _AppLocalizationsDelegate
