@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/save_bar.dart';
+import '../more/language_picker.dart';
 
 /// First-run shop setup, also used later to edit shop details.
 class ShopFormScreen extends StatefulWidget {
@@ -48,17 +50,19 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      await context.read<AppStore>().saveShop(Shop(
-            name: _name.text,
-            ownerName: _owner.text,
-            phone: _phone.text,
-            address: _address.text,
-            gstNo: _gst.text,
-          ));
+      await context.read<AppStore>().saveShop(
+        Shop(
+          name: _name.text,
+          ownerName: _owner.text,
+          phone: _phone.text,
+          address: _address.text,
+          gstNo: _gst.text,
+        ),
+      );
       if (!mounted) return;
       if (!widget.firstRun) {
         Navigator.pop(context);
-        showMessage(context, 'Shop details saved');
+        showMessage(context, context.l10n.shopDetailsSaved);
       }
     } catch (e) {
       if (mounted) showError(context, e);
@@ -71,12 +75,13 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Scaffold(
       bottomNavigationBar: BottomActionBar(
-        label: widget.firstRun ? 'Start using the app' : 'Save',
+        label: widget.firstRun ? l.startUsingApp : l.save,
         onPressed: _saving ? null : _save,
       ),
-      appBar: widget.firstRun ? null : AppBar(title: const Text('Shop details')),
+      appBar: widget.firstRun ? null : AppBar(title: Text(l.shopDetails)),
       body: SafeArea(
         child: Form(
           key: _form,
@@ -84,14 +89,27 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
               if (widget.firstRun) ...[
-                const SizedBox(height: 24),
-                Icon(Icons.storefront_outlined, size: 56, color: scheme.primary),
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: LanguagePicker(compact: true),
+                ),
+                Icon(
+                  Icons.storefront_outlined,
+                  size: 56,
+                  color: scheme.primary,
+                ),
                 const SizedBox(height: 16),
-                Text('Welcome!', style: text.headlineMedium, textAlign: TextAlign.center),
+                Text(
+                  l.welcome,
+                  style: text.headlineMedium,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 8),
                 Text(
-                  'Let\'s set up your shop. You can change these details later.',
-                  style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                  l.welcomeHint,
+                  style: text.bodyLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -100,29 +118,29 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
                 controller: _name,
                 autofocus: widget.firstRun,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Shop name *',
-                  prefixIcon: Icon(Icons.storefront_outlined),
+                decoration: InputDecoration(
+                  labelText: l.shopNameRequired,
+                  prefixIcon: const Icon(Icons.storefront_outlined),
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Please enter the shop name' : null,
+                    (v == null || v.trim().isEmpty) ? l.errEnterShopName : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _owner,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Owner name',
-                  prefixIcon: Icon(Icons.person_outline),
+                decoration: InputDecoration(
+                  labelText: l.ownerName,
+                  prefixIcon: const Icon(Icons.person_outline),
                 ),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  prefixIcon: Icon(Icons.phone_outlined),
+                decoration: InputDecoration(
+                  labelText: l.phone,
+                  prefixIcon: const Icon(Icons.phone_outlined),
                 ),
               ),
               const SizedBox(height: 12),
@@ -131,18 +149,18 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Address',
-                  prefixIcon: Icon(Icons.location_on_outlined),
+                decoration: InputDecoration(
+                  labelText: l.address,
+                  prefixIcon: const Icon(Icons.location_on_outlined),
                 ),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _gst,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(
-                  labelText: 'GST number',
-                  prefixIcon: Icon(Icons.receipt_long_outlined),
+                decoration: InputDecoration(
+                  labelText: l.gstNumber,
+                  prefixIcon: const Icon(Icons.receipt_long_outlined),
                 ),
               ),
             ],

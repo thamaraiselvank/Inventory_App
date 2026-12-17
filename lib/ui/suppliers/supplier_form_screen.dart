@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/save_bar.dart';
@@ -66,8 +67,12 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
         id = await store.write(() => store.suppliers.insert(supplier));
       }
       if (!mounted) return;
+      final l = context.l10n;
       Navigator.pop(context, id);
-      showMessage(context, _editing ? 'Supplier updated' : '${supplier.name.trim()} added');
+      showMessage(
+        context,
+        _editing ? l.supplierUpdated : l.nameAdded(supplier.name.trim()),
+      );
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -77,12 +82,13 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       bottomNavigationBar: BottomActionBar(
-        label: _editing ? 'Save changes' : 'Add supplier',
+        label: _editing ? l.saveChanges : l.addSupplier,
         onPressed: _saving ? null : _save,
       ),
-      appBar: AppBar(title: Text(_editing ? 'Edit supplier' : 'Add supplier')),
+      appBar: AppBar(title: Text(_editing ? l.editSupplier : l.addSupplier)),
       body: SafeArea(
         child: Form(
           key: _form,
@@ -93,20 +99,21 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
                 controller: _name,
                 autofocus: !_editing,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Supplier name *',
-                  prefixIcon: Icon(Icons.local_shipping_outlined),
+                decoration: InputDecoration(
+                  labelText: l.supplierNameRequired,
+                  prefixIcon: const Icon(Icons.local_shipping_outlined),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Please enter the supplier name' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l.errEnterSupplierName
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  prefixIcon: Icon(Icons.phone_outlined),
+                decoration: InputDecoration(
+                  labelText: l.phone,
+                  prefixIcon: const Icon(Icons.phone_outlined),
                 ),
               ),
               const SizedBox(height: 12),
@@ -115,9 +122,9 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Address',
-                  prefixIcon: Icon(Icons.location_on_outlined),
+                decoration: InputDecoration(
+                  labelText: l.address,
+                  prefixIcon: const Icon(Icons.location_on_outlined),
                 ),
               ),
               const SizedBox(height: 12),
@@ -126,9 +133,9 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
                 minLines: 1,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
-                  prefixIcon: Icon(Icons.notes_outlined),
+                decoration: InputDecoration(
+                  labelText: l.notes,
+                  prefixIcon: const Icon(Icons.notes_outlined),
                 ),
               ),
             ],

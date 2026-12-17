@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
@@ -33,19 +34,23 @@ class PurchaseList extends StatelessWidget {
       load: () => store.purchases.list(range: range, supplierId: supplierId),
       builder: (context, items) {
         final total = items.fold<int>(0, (s, p) => s + p.totalPaise);
+        final l = context.l10n;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           children: [
             ?header,
             if (items.isNotEmpty)
-              _TotalBar(label: '${items.length} purchase${items.length == 1 ? '' : 's'}', totalPaise: total),
+              _TotalBar(
+                label: l.purchaseCount(items.length),
+                totalPaise: total,
+              ),
             if (items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(top: 48),
+              Padding(
+                padding: const EdgeInsets.only(top: 48),
                 child: EmptyState(
                   icon: Icons.receipt_long_outlined,
-                  title: 'No purchases',
-                  message: 'Purchases you record will show up here.',
+                  title: l.noPurchases,
+                  message: l.noPurchasesHint,
                 ),
               ),
             for (final p in items) ...[
@@ -73,8 +78,16 @@ class _TotalBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
-          Text('Total ${Money.format(totalPaise)}', style: text.titleSmall),
+          Expanded(
+            child: Text(
+              label,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+          Text(
+            context.l10n.totalAmount(Money.format(totalPaise)),
+            style: text.titleSmall,
+          ),
         ],
       ),
     );
@@ -82,7 +95,11 @@ class _TotalBar extends StatelessWidget {
 }
 
 class PurchaseCard extends StatelessWidget {
-  const PurchaseCard({super.key, required this.summary, this.showSupplier = true});
+  const PurchaseCard({
+    super.key,
+    required this.summary,
+    this.showSupplier = true,
+  });
 
   final PurchaseSummary summary;
   final bool showSupplier;
@@ -92,12 +109,15 @@ class PurchaseCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final p = summary;
+    final l = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => PurchaseDetailScreen(purchaseId: p.id)),
+          MaterialPageRoute(
+            builder: (_) => PurchaseDetailScreen(purchaseId: p.id),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -108,34 +128,48 @@ class PurchaseCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      showSupplier ? p.supplierName : (p.billNo == null ? 'Purchase' : 'Bill ${p.billNo}'),
+                      showSupplier
+                          ? p.supplierName
+                          : (p.billNo == null
+                                ? l.purchase
+                                : l.billNo(p.billNo!)),
                       style: text.titleMedium,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(Money.format(p.totalPaise),
-                      style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    Money.format(p.totalPaise),
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                 p.itemsPreview,
-                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 14, color: scheme.onSurfaceVariant),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 4),
-                  Text(Dates.friendly(p.date), style: text.bodySmall),
+                  Text(Dates.friendly(p.date, l), style: text.bodySmall),
                   const SizedBox(width: 12),
-                  Text('${p.itemCount} item${p.itemCount == 1 ? '' : 's'}', style: text.bodySmall),
+                  Text(l.itemCount(p.itemCount), style: text.bodySmall),
                   if (showSupplier && p.billNo != null) ...[
                     const SizedBox(width: 12),
-                    Text('Bill ${p.billNo}', style: text.bodySmall),
+                    Text(l.billNo(p.billNo!), style: text.bodySmall),
                   ],
                 ],
               ),

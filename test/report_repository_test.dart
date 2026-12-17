@@ -22,7 +22,7 @@ void main() {
   late int murugan;
   late int kumar;
 
-  const dec = DateRange('2026-12-01', '2026-12-31', 'Dec');
+  const dec = DateRange('2026-12-01', '2026-12-31');
 
   setUp(() async {
     db = await openTestDatabase();
@@ -106,7 +106,7 @@ void main() {
     await sell('2026-12-05', [(tiffinId, 1, 25000)]);
     await sell('2026-12-05', [(tiffinId, 1, 25000)]);
     await sell('2026-12-07', [(tiffinId, 1, 25000)]);
-    final b = await reports.salesOverTime(const DateRange('2026-12-04', '2026-12-08', 'x'));
+    final b = await reports.salesOverTime(const DateRange('2026-12-04', '2026-12-08'));
     expect(b.map((x) => x.start), ['2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08']);
     expect(b.map((x) => x.totalPaise), [0, 50000, 0, 25000, 0]);
     expect(b.every((x) => !x.monthly), isTrue);
@@ -115,7 +115,7 @@ void main() {
   test('sales over time: long ranges use monthly buckets', () async {
     await sell('2026-11-25', [(tiffinId, 1, 25000)]);
     await sell('2026-12-05', [(tiffinId, 2, 25000)]);
-    final b = await reports.salesOverTime(const DateRange('2026-09-15', '2026-12-31', 'x'));
+    final b = await reports.salesOverTime(const DateRange('2026-09-15', '2026-12-31'));
     expect(b.map((x) => x.start), ['2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01']);
     expect(b.map((x) => x.totalPaise), [0, 0, 25000, 50000]);
     expect(b.first.monthly, isTrue);

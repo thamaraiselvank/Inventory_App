@@ -2,7 +2,9 @@ import 'package:sqflite/sqflite.dart';
 
 import '../core/dates.dart';
 import '../core/qty.dart';
+import '../l10n/l10n.dart';
 import 'app_exception.dart';
+import 'models.dart';
 
 /// The single place where stock is calculated and validated.
 ///
@@ -23,7 +25,7 @@ class StockLedger {
       'SELECT $stockSql AS stock FROM products p WHERE p.id = ?',
       [productId],
     );
-    if (rows.isEmpty) throw const AppException('Product not found.');
+    if (rows.isEmpty) throw AppException((t) => t.errProductNotFound);
     return rows.first['stock'] as int;
   }
 
@@ -47,7 +49,8 @@ class StockLedger {
       if (product.isEmpty) continue;
       final opening = product.first['opening_milli'] as int;
 
-      final days = await db.rawQuery('''
+      final days = await db.rawQuery(
+        '''
         SELECT date, SUM(delta) AS net FROM (
           SELECT pu.date AS date, pl.qty_milli AS delta
             FROM purchase_lines pl JOIN purchases pu ON pu.id = pl.purchase_id
@@ -59,7 +62,9 @@ class StockLedger {
           UNION ALL
           SELECT date, qty_milli FROM adjustments WHERE product_id = ?
         ) GROUP BY date ORDER BY date
-      ''', [id, id, id]);
+      ''',
+        [id, id, id],
+      );
 
       var balance = opening;
       for (final d in days) {
@@ -69,9 +74,13 @@ class StockLedger {
           final size = product.first['size'] as String?;
           final label = size == null ? name : '$name ($size)';
           final unit = product.first['unit'] as String;
+          final date = d['date'] as String;
           throw AppException(
-            'Not enough stock of $label on ${Dates.display(d['date'] as String)}. '
-            'Stock would go to ${Qty.format(balance)} $unit.',
+            (t) => t.errNotEnoughStock(
+              label,
+              Dates.display(date, t),
+              t.qtyWithUnit(Qty.format(balance), StockUnit.fromKey(unit)),
+            ),
           );
         }
       }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/dates.dart';
 import '../../core/qty.dart';
 import '../../data/report_repository.dart';
+import '../../l10n/l10n.dart';
 import '../stock/product_detail_screen.dart';
 
 /// Full list of products in stock that have not sold recently.
@@ -15,13 +16,15 @@ class SlowMoversScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Not sold in $days days')),
+      appBar: AppBar(title: Text(context.l10n.notSoldInDays(days))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Card(
             clipBehavior: Clip.antiAlias,
-            child: Column(children: [for (final m in items) SlowMoverTile(item: m)]),
+            child: Column(
+              children: [for (final m in items) SlowMoverTile(item: m)],
+            ),
           ),
         ],
       ),
@@ -39,24 +42,33 @@ class SlowMoverTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final p = item.product;
+    final l = context.l10n;
     return ListTile(
       title: Text(p.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         item.lastSoldDate == null
-            ? '${p.code} · Never sold'
-            : '${p.code} · Last sold ${Dates.friendly(item.lastSoldDate!)} (${item.daysSinceSale} days ago)',
+            ? '${p.code} · ${l.neverSold}'
+            : '${p.code} · ${l.lastSoldAgo(Dates.friendly(item.lastSoldDate!, l), item.daysSinceSale!)}',
       ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text('${Qty.format(p.stockMilli)} ${p.unit.short}', style: text.titleSmall),
-          Text('in stock', style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+          Text(
+            l.qtyWithUnit(Qty.format(p.stockMilli), p.unit),
+            style: text.titleSmall,
+          ),
+          Text(
+            l.inStockLower,
+            style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
         ],
       ),
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => ProductDetailScreen(productId: p.id!)),
+        MaterialPageRoute(
+          builder: (_) => ProductDetailScreen(productId: p.id!),
+        ),
       ),
     );
   }

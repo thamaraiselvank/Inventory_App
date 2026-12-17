@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
@@ -26,8 +27,9 @@ class _SalesScreenState extends State<SalesScreen> {
     final store = context.read<AppStore>();
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Sales')),
+      appBar: AppBar(title: Text(l.sales)),
       body: Loader<List<SaleSummary>>(
         deps: [_range.from, _range.to],
         load: () => store.sales.list(range: _range),
@@ -38,7 +40,10 @@ class _SalesScreenState extends State<SalesScreen> {
             children: [
               Align(
                 alignment: Alignment.centerLeft,
-                child: DateRangeChip(value: _range, onChanged: (r) => setState(() => _range = r)),
+                child: DateRangeChip(
+                  value: _range,
+                  onChanged: (r) => setState(() => _range = r),
+                ),
               ),
               const SizedBox(height: 8),
               Card(
@@ -51,24 +56,38 @@ class _SalesScreenState extends State<SalesScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Sales · ${_range.label}',
-                                style: text.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
+                            Text(
+                              '${l.sales} · ${_range.label(l)}',
+                              style: text.labelLarge?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                              ),
+                            ),
                             const SizedBox(height: 4),
-                            Text(Money.format(total),
-                                style: text.headlineMedium?.copyWith(
-                                  color: scheme.onPrimaryContainer,
-                                  fontWeight: FontWeight.w700,
-                                )),
+                            Text(
+                              Money.format(total),
+                              style: text.headlineMedium?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('${items.length}',
-                              style: text.headlineSmall?.copyWith(color: scheme.onPrimaryContainer)),
-                          Text(items.length == 1 ? 'bill' : 'bills',
-                              style: text.labelMedium?.copyWith(color: scheme.onPrimaryContainer)),
+                          Text(
+                            '${items.length}',
+                            style: text.headlineSmall?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
+                          Text(
+                            l.billsWord(items.length),
+                            style: text.labelMedium?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -77,12 +96,12 @@ class _SalesScreenState extends State<SalesScreen> {
               ),
               const SizedBox(height: 12),
               if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 32),
+                Padding(
+                  padding: const EdgeInsets.only(top: 32),
                   child: EmptyState(
                     icon: Icons.point_of_sale_outlined,
-                    title: 'No sales in this period',
-                    message: 'Tap "New sale" when you sell something.',
+                    title: l.noSalesInPeriod,
+                    message: l.noSalesHint,
                   ),
                 ),
               for (final s in items) ...[
@@ -107,6 +126,7 @@ class _SaleCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final s = summary;
+    final l = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -130,23 +150,33 @@ class _SaleCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(Money.format(s.totalPaise),
-                      style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    Money.format(s.totalPaise),
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 14, color: scheme.onSurfaceVariant),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 4),
-                  Text(Dates.friendly(s.date), style: text.bodySmall),
+                  Text(Dates.friendly(s.date, l), style: text.bodySmall),
                   const SizedBox(width: 12),
-                  Text('${s.itemCount} item${s.itemCount == 1 ? '' : 's'}', style: text.bodySmall),
+                  Text(l.itemCount(s.itemCount), style: text.bodySmall),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      s.customerName ?? 'Sale #${s.id}',
-                      style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      s.customerName ?? l.saleNo(s.id),
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,

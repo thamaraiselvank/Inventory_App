@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/pickers.dart';
@@ -56,7 +57,9 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
     final id = int.tryParse(await store.settings.get('last_supplier_id') ?? '');
     if (id == null) return;
     final s = await store.suppliers.get(id);
-    if (mounted && s != null && s.active && _supplier == null) setState(() => _supplier = s);
+    if (mounted && s != null && s.active && _supplier == null) {
+      setState(() => _supplier = s);
+    }
   }
 
   @override
@@ -85,18 +88,23 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
     final store = context.read<AppStore>();
     final product = await store.products.get(_lines[index].productId);
     if (product == null || !mounted) return;
-    final line = await editPurchaseLine(context, product: product, initial: _lines[index]);
+    final line = await editPurchaseLine(
+      context,
+      product: product,
+      initial: _lines[index],
+    );
     if (line != null) setState(() => _lines[index] = line);
   }
 
   Future<void> _save() async {
     setState(() => _showErrors = true);
+    final l = context.l10n;
     if (_supplier == null) {
-      showError(context, 'Please choose a supplier.');
+      showError(context, l.errChooseSupplier);
       return;
     }
     if (_lines.isEmpty) {
-      showError(context, 'Add at least one item.');
+      showError(context, l.errAddItem);
       return;
     }
     final store = context.read<AppStore>();
@@ -120,7 +128,9 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
       Navigator.pop(context, true);
       showMessage(
         context,
-        _editing ? 'Purchase updated' : 'Purchase saved · stock updated for ${_lines.length} item${_lines.length == 1 ? '' : 's'}',
+        _editing
+            ? l.purchaseUpdated
+            : l.purchaseSaved(l.itemCount(_lines.length)),
       );
     } catch (e) {
       if (mounted) showError(context, e);
@@ -133,18 +143,21 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Edit purchase' : 'New purchase')),
+      appBar: AppBar(title: Text(_editing ? l.editPurchase : l.newPurchase)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           DateField(value: _date, onChanged: (d) => setState(() => _date = d)),
           const SizedBox(height: 12),
           PickerField(
-            label: 'Supplier *',
+            label: l.supplierRequired,
             icon: Icons.local_shipping_outlined,
             value: _supplier?.name,
-            errorText: _showErrors && _supplier == null ? 'Please choose a supplier' : null,
+            errorText: _showErrors && _supplier == null
+                ? l.errChooseSupplier
+                : null,
             onTap: () async {
               final s = await pickSupplier(context);
               if (s != null) setState(() => _supplier = s);
@@ -153,19 +166,19 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _billNo,
-            decoration: const InputDecoration(
-              labelText: 'Supplier bill no.',
-              hintText: 'Optional',
-              prefixIcon: Icon(Icons.receipt_outlined),
+            decoration: InputDecoration(
+              labelText: l.supplierBillNo,
+              hintText: l.optional,
+              prefixIcon: const Icon(Icons.receipt_outlined),
             ),
           ),
-          const SectionLabel('Items'),
+          SectionLabel(l.items),
           if (_lines.isEmpty)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'No items yet. Tap "Add item" to choose what you bought.',
+                  l.noItemsPurchaseHint,
                   style: text.bodyMedium?.copyWith(
                     color: _showErrors ? scheme.error : scheme.onSurfaceVariant,
                   ),
@@ -185,22 +198,22 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
           OutlinedButton.icon(
             onPressed: _addLine,
             icon: const Icon(Icons.add),
-            label: const Text('Add item'),
+            label: Text(l.addItem),
           ),
-          const SectionLabel('Notes'),
+          SectionLabel(l.notes),
           TextField(
             controller: _notes,
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Optional'),
+            decoration: InputDecoration(hintText: l.optional),
           ),
         ],
       ),
       bottomNavigationBar: SaveBar(
-        label: 'Total',
+        label: l.total,
         totalPaise: _total,
-        buttonLabel: _editing ? 'Save changes' : 'Save purchase',
+        buttonLabel: _editing ? l.saveChanges : l.savePurchase,
         onPressed: _saving ? null : _save,
       ),
     );
@@ -208,7 +221,11 @@ class _PurchaseFormScreenState extends State<PurchaseFormScreen> {
 }
 
 class _LineCard extends StatelessWidget {
-  const _LineCard({required this.line, required this.onTap, required this.onRemove});
+  const _LineCard({
+    required this.line,
+    required this.onTap,
+    required this.onRemove,
+  });
 
   final PurchaseLine line;
   final VoidCallback onTap;
@@ -219,8 +236,9 @@ class _LineCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final unit = line.productUnit ?? StockUnit.piece;
+    final l = context.l10n;
     final rateText = line.priceBasis == PriceBasis.kg
-        ? '${Qty.format(line.weightMilli ?? 0)} kg × ${Money.format(line.ratePaise)}/kg'
+        ? '${Qty.format(line.weightMilli ?? 0)} ${l.unitKg} × ${Money.format(line.ratePaise)}/${l.unitKg}'
         : '${Qty.format(line.qtyMilli)} × ${Money.format(line.ratePaise)}';
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -237,15 +255,17 @@ class _LineCard extends StatelessWidget {
                     Text(line.productName ?? '', style: text.titleSmall),
                     const SizedBox(height: 2),
                     Text(
-                      '+${Qty.format(line.qtyMilli)} ${unit.short}  ·  $rateText',
-                      style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      '+${l.qtyWithUnit(Qty.format(line.qtyMilli), unit)}  ·  $rateText',
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               Text(Money.format(line.totalPaise), style: text.titleSmall),
               IconButton(
-                tooltip: 'Remove',
+                tooltip: l.remove,
                 icon: const Icon(Icons.close),
                 onPressed: onRemove,
               ),
@@ -256,4 +276,3 @@ class _LineCard extends StatelessWidget {
     );
   }
 }
-

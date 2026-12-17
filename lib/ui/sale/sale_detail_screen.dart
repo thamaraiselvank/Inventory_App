@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
@@ -17,17 +18,18 @@ class SaleDetailScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, Sale s) async {
     final store = context.read<AppStore>();
+    final l = context.l10n;
     final ok = await confirm(
       context,
-      title: 'Delete sale?',
-      message: 'The items in this sale will be added back to stock.',
+      title: l.deleteSaleQ,
+      message: l.deleteSaleMsg,
     );
     if (!ok || !context.mounted) return;
     try {
       await store.write(() => store.sales.delete(s.id!));
       if (context.mounted) {
         Navigator.pop(context);
-        showMessage(context, 'Sale deleted · stock restored');
+        showMessage(context, l.saleDeleted);
       }
     } catch (e) {
       if (context.mounted) showError(context, e);
@@ -39,18 +41,25 @@ class SaleDetailScreen extends StatelessWidget {
     final store = context.read<AppStore>();
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Loader<Sale?>(
       load: () => store.sales.get(saleId),
       builder: (context, s) {
         if (s == null) {
-          return Scaffold(appBar: AppBar(), body: const EmptyState(icon: Icons.point_of_sale_outlined, title: 'Sale not found'));
+          return Scaffold(
+            appBar: AppBar(),
+            body: EmptyState(
+              icon: Icons.point_of_sale_outlined,
+              title: l.errSaleNotFound,
+            ),
+          );
         }
         return Scaffold(
           appBar: AppBar(
-            title: Text('Sale #${s.id}'),
+            title: Text(l.saleNo(s.id!)),
             actions: [
               IconButton(
-                tooltip: 'Edit',
+                tooltip: l.edit,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => Navigator.push(
                   context,
@@ -58,7 +67,7 @@ class SaleDetailScreen extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Delete',
+                tooltip: l.delete,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => _delete(context, s),
               ),
@@ -73,25 +82,39 @@ class SaleDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.customerName ?? 'Walk-in customer', style: text.headlineSmall),
+                      Text(
+                        s.customerName ?? l.walkInCustomer,
+                        style: text.headlineSmall,
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         [
-                          Dates.display(s.date),
+                          Dates.display(s.date, l),
                           if (s.customerPhone != null) s.customerPhone!,
-                          if (s.billNo != null) 'Bill ${s.billNo}',
+                          if (s.billNo != null) l.billNo(s.billNo!),
                         ].join('  ·  '),
-                        style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                        style: text.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      Text('Bill total', style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
-                      Text(Money.format(s.totalPaise),
-                          style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        l.billTotal,
+                        style: text.labelLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        Money.format(s.totalPaise),
+                        style: text.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-              SectionLabel('${s.lines.length} item${s.lines.length == 1 ? '' : 's'}'),
+              SectionLabel(l.itemCount(s.lines.length)),
               Card(
                 child: Column(
                   children: [
@@ -101,7 +124,13 @@ class SaleDetailScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           border: i == s.lines.length - 1
                               ? null
-                              : Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5))),
+                              : Border(
+                                  bottom: BorderSide(
+                                    color: scheme.outlineVariant.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
+                                ),
                         ),
                         child: Row(
                           children: [
@@ -109,17 +138,26 @@ class SaleDetailScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(s.lines[i].productName ?? '', style: text.titleSmall),
+                                  Text(
+                                    s.lines[i].productName ?? '',
+                                    style: text.titleSmall,
+                                  ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    '${s.lines[i].productCode}  ·  ${Qty.format(s.lines[i].qtyMilli)} '
-                                    '${(s.lines[i].productUnit ?? StockUnit.piece).short} × ${Money.format(s.lines[i].ratePaise)}',
-                                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                                    '${s.lines[i].productCode}  ·  '
+                                    '${l.qtyWithUnit(Qty.format(s.lines[i].qtyMilli), s.lines[i].productUnit ?? StockUnit.piece)}'
+                                    ' × ${Money.format(s.lines[i].ratePaise)}',
+                                    style: text.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                            Text(Money.format(s.lines[i].totalPaise), style: text.titleSmall),
+                            Text(
+                              Money.format(s.lines[i].totalPaise),
+                              style: text.titleSmall,
+                            ),
                           ],
                         ),
                       ),
@@ -127,8 +165,13 @@ class SaleDetailScreen extends StatelessWidget {
                 ),
               ),
               if (s.notes != null) ...[
-                const SectionLabel('Notes'),
-                Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(s.notes!))),
+                SectionLabel(l.notes),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(s.notes!),
+                  ),
+                ),
               ],
             ],
           ),

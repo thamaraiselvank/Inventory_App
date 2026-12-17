@@ -5,6 +5,7 @@ import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
 import '../../data/purchase_repository.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 
 /// Bottom sheet to enter quantity and price for one purchased product.
@@ -41,7 +42,7 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
   late final TextEditingController _total;
   late PriceBasis _basis;
   bool _totalEdited = false;
-  String? _lastInfo;
+  PurchaseLine? _last;
 
   Product get _p => widget.product;
   bool get _unitIsKg => _p.unit == StockUnit.kg;
@@ -53,9 +54,15 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
     final l = widget.initial;
     _basis = l?.priceBasis ?? PriceBasis.unit;
     _qty = TextEditingController(text: l == null ? '' : Qty.format(l.qtyMilli));
-    _weight = TextEditingController(text: l?.weightMilli == null ? '' : Qty.format(l!.weightMilli!));
-    _rate = TextEditingController(text: l == null ? '' : Money.toInput(l.ratePaise));
-    _total = TextEditingController(text: l == null ? '' : Money.toInput(l.totalPaise));
+    _weight = TextEditingController(
+      text: l?.weightMilli == null ? '' : Qty.format(l!.weightMilli!),
+    );
+    _rate = TextEditingController(
+      text: l == null ? '' : Money.toInput(l.ratePaise),
+    );
+    _total = TextEditingController(
+      text: l == null ? '' : Money.toInput(l.totalPaise),
+    );
     if (l != null) {
       final auto = _autoTotal();
       _totalEdited = auto != null && auto != l.totalPaise;
@@ -72,8 +79,7 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
         _basis = _unitIsKg ? PriceBasis.unit : last.priceBasis;
         _rate.text = Money.toInput(last.ratePaise);
       }
-      _lastInfo = 'Last bought at ${Money.format(last.ratePaise)} per '
-          '${last.priceBasis == PriceBasis.kg ? 'kg' : _p.unit.key}';
+      _last = last;
     });
   }
 
@@ -92,10 +98,19 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
     if (_byWeight) {
       final w = Qty.parse(_weight.text);
       if (w == null) return null;
-      return PurchaseRepository.lineTotal(basis: PriceBasis.kg, qtyMilli: qty ?? 0, weightMilli: w, ratePaise: rate);
+      return PurchaseRepository.lineTotal(
+        basis: PriceBasis.kg,
+        qtyMilli: qty ?? 0,
+        weightMilli: w,
+        ratePaise: rate,
+      );
     }
     if (qty == null) return null;
-    return PurchaseRepository.lineTotal(basis: PriceBasis.unit, qtyMilli: qty, ratePaise: rate);
+    return PurchaseRepository.lineTotal(
+      basis: PriceBasis.unit,
+      qtyMilli: qty,
+      ratePaise: rate,
+    );
   }
 
   void _recalc() {
@@ -132,9 +147,18 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final unitWord = _p.unit.key;
+    final l = context.l10n;
+    final last = _last;
+    final lastInfo = last == null
+        ? null
+        : l.lastBoughtAt(
+            Money.format(last.ratePaise),
+            last.priceBasis == PriceBasis.kg ? l.perKg : l.perUnit(_p.unit),
+          );
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Form(
@@ -145,32 +169,52 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
             children: [
               Text(_p.displayName, style: text.titleLarge),
               Text(
-                '${_p.code} · In stock ${Qty.format(_p.stockMilli)} ${_p.unit.short}',
-                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                '${_p.code} · ${l.inStockQty(l.qtyWithUnit(Qty.format(_p.stockMilli), _p.unit))}',
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _qty,
                 autofocus: widget.initial == null,
-                keyboardType: TextInputType.numberWithOptions(decimal: _p.unit.allowsDecimal),
-                decoration: InputDecoration(labelText: 'Quantity bought *', suffixText: _p.unit.short),
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: _p.unit.allowsDecimal,
+                ),
+                decoration: InputDecoration(
+                  labelText: l.qtyBoughtRequired,
+                  suffixText: l.unitShort(_p.unit),
+                ),
                 onChanged: (_) => _recalc(),
                 validator: (v) {
-                  final q = Qty.parse(v ?? '', allowDecimal: _p.unit.allowsDecimal);
-                  if (q == null) return _p.unit.allowsDecimal ? 'Enter a quantity' : 'Enter a whole number';
-                  if (q <= 0) return 'Must be more than 0';
+                  final q = Qty.parse(
+                    v ?? '',
+                    allowDecimal: _p.unit.allowsDecimal,
+                  );
+                  if (q == null) {
+                    return _p.unit.allowsDecimal
+                        ? l.errEnterQty
+                        : l.enterWholeNumber;
+                  }
+                  if (q <= 0) return l.mustBeMoreThanZero;
                   return null;
                 },
               ),
               if (!_unitIsKg) ...[
                 const SizedBox(height: 16),
-                Text('Price is', style: text.bodyMedium),
+                Text(l.priceIs, style: text.bodyMedium),
                 const SizedBox(height: 8),
                 SegmentedButton<PriceBasis>(
                   showSelectedIcon: false,
                   segments: [
-                    ButtonSegment(value: PriceBasis.unit, label: Text('Per $unitWord')),
-                    const ButtonSegment(value: PriceBasis.kg, label: Text('Per kg (by weight)')),
+                    ButtonSegment(
+                      value: PriceBasis.unit,
+                      label: Text(l.perUnit(_p.unit)),
+                    ),
+                    ButtonSegment(
+                      value: PriceBasis.kg,
+                      label: Text(l.perKgByWeight),
+                    ),
                   ],
                   selected: {_basis},
                   onSelectionChanged: (s) {
@@ -183,16 +227,18 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _weight,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Total weight *',
-                    suffixText: 'kg',
-                    helperText: 'Weight of all pieces together',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l.totalWeightRequired,
+                    suffixText: l.unitKg,
+                    helperText: l.totalWeightHelper,
                   ),
                   onChanged: (_) => _recalc(),
                   validator: (v) {
                     final w = Qty.parse(v ?? '');
-                    if (w == null || w <= 0) return 'Enter the weight, e.g. 4.5';
+                    if (w == null || w <= 0) return l.enterWeightEg;
                     return null;
                   },
                 ),
@@ -200,27 +246,34 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _rate,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
-                  labelText: 'Rate *',
+                  labelText: l.rateRequired,
                   prefixText: '₹ ',
-                  suffixText: _byWeight || _unitIsKg ? 'per kg' : 'per $unitWord',
-                  helperText: _lastInfo,
+                  suffixText: _byWeight || _unitIsKg
+                      ? l.perKg
+                      : l.perUnit(_p.unit),
+                  helperText: lastInfo,
                 ),
                 onChanged: (_) => _recalc(),
-                validator: (v) => Money.parse(v ?? '') == null ? 'Enter the rate' : null,
+                validator: (v) =>
+                    Money.parse(v ?? '') == null ? l.enterRate : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _total,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
-                  labelText: 'Total cost',
+                  labelText: l.totalCost,
                   prefixText: '₹ ',
-                  helperText: _totalEdited ? 'Edited by you' : 'Calculated automatically; you can round it',
+                  helperText: _totalEdited ? l.editedByYou : l.calculatedAuto,
                   suffixIcon: _totalEdited
                       ? IconButton(
-                          tooltip: 'Recalculate',
+                          tooltip: l.recalculate,
                           icon: const Icon(Icons.refresh),
                           onPressed: () {
                             _totalEdited = false;
@@ -230,14 +283,17 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
                       : null,
                 ),
                 onChanged: (_) => setState(() => _totalEdited = true),
-                validator: (v) => (v != null && v.trim().isNotEmpty && Money.parse(v) == null)
-                    ? 'Enter a valid amount'
+                validator: (v) =>
+                    (v != null && v.trim().isNotEmpty && Money.parse(v) == null)
+                    ? l.enterValidAmount
                     : null,
               ),
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: _submit,
-                child: Text(widget.initial == null ? 'Add to purchase' : 'Update item'),
+                child: Text(
+                  widget.initial == null ? l.addToPurchase : l.updateItem,
+                ),
               ),
             ],
           ),

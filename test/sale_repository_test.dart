@@ -151,7 +151,7 @@ void main() {
       await sales.create(Sale(date: '2026-12-12', lines: [line(plateId, 1, rate: 6000)]));
       final all = await sales.list();
       expect(all.map((s) => s.date), ['2026-12-12', '2026-12-11']);
-      expect((await sales.list(range: const DateRange('2026-12-12', '2026-12-12', 'd'))).single.itemsPreview, 'Plate');
+      expect((await sales.list(range: const DateRange('2026-12-12', '2026-12-12'))).single.itemsPreview, 'Plate');
       expect((await sales.list(productId: tiffinId)).single.date, '2026-12-11');
     });
   });

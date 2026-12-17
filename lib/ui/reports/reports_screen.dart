@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +6,7 @@ import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../core/theme.dart';
 import '../../data/report_repository.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../stock/product_detail_screen.dart';
 import '../suppliers/suppliers_screen.dart';
@@ -38,18 +38,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
   int _slowDays = 30;
 
   Future<_ReportData> _load(AppStore store) async => (
-        summary: await store.reports.summary(_range),
-        sales: await store.reports.salesOverTime(_range),
-        products: await store.reports.products(_range),
-        slow: await store.reports.slowMovers(_slowDays),
-        suppliers: await store.reports.suppliers(_range),
-      );
+    summary: await store.reports.summary(_range),
+    sales: await store.reports.salesOverTime(_range),
+    products: await store.reports.products(_range),
+    slow: await store.reports.slowMovers(_slowDays),
+    suppliers: await store.reports.suppliers(_range),
+  );
 
   @override
   Widget build(BuildContext context) {
     final store = context.read<AppStore>();
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Reports')),
+      appBar: AppBar(title: Text(l.tabReports)),
       body: Loader<_ReportData>(
         deps: [_range.from, _range.to, _slowDays],
         load: () => _load(store),
@@ -58,21 +59,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: DateRangeChip(value: _range, onChanged: (r) => setState(() => _range = r)),
+              child: DateRangeChip(
+                value: _range,
+                onChanged: (r) => setState(() => _range = r),
+              ),
             ),
             const SizedBox(height: 8),
             _Kpis(summary: d.summary),
-            const SectionLabel('Sales over time'),
+            SectionLabel(l.salesOverTime),
             _SalesChartCard(buckets: d.sales),
-            const SectionLabel('Top selling'),
+            SectionLabel(l.topSelling),
             _TopSellers(rows: d.products, range: _range),
-            SectionLabel('Not sold in $_slowDays days'),
+            SectionLabel(l.notSoldInDays(_slowDays)),
             _SlowMoversCard(
               items: d.slow,
               days: _slowDays,
               onDays: (v) => setState(() => _slowDays = v),
             ),
-            const SectionLabel('Purchases by supplier'),
+            SectionLabel(l.purchasesBySupplier),
             _SuppliersCard(items: d.suppliers),
           ],
         ),
@@ -90,26 +94,29 @@ class _Kpis extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = summary;
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Column(
       children: [
         Row(
           children: [
             _Kpi(
-              label: 'Sales',
+              label: l.sales,
               value: Money.format(s.salesPaise),
-              detail: '${s.billCount} bill${s.billCount == 1 ? '' : 's'}',
+              detail: l.billCount(s.billCount),
               highlight: true,
             ),
             const SizedBox(width: 8),
             _Kpi(
-              label: 'Profit',
+              label: l.profit,
               value: Money.format(s.profitPaise),
               valueColor: s.profitPaise < 0 ? StockColors.out(scheme) : null,
               detail: s.salesWithoutCostPaise > 0
-                  ? 'Excludes ${Money.format(s.salesWithoutCostPaise)} with no cost'
+                  ? l.excludesNoCost(Money.format(s.salesWithoutCostPaise))
                   : (s.salesPaise > 0 && s.profitPaise >= 0
-                      ? '${(s.profitPaise * 100 / s.salesPaise).round()}% of sales'
-                      : 'Sales minus cost'),
+                        ? l.percentOfSales(
+                            (s.profitPaise * 100 / s.salesPaise).round(),
+                          )
+                        : l.salesMinusCost),
             ),
           ],
         ),
@@ -117,17 +124,17 @@ class _Kpis extends StatelessWidget {
         Row(
           children: [
             _Kpi(
-              label: 'Purchases',
+              label: l.purchases,
               value: Money.format(s.purchasesPaise),
-              detail: '${s.purchaseCount} bill${s.purchaseCount == 1 ? '' : 's'}',
+              detail: l.billCount(s.purchaseCount),
             ),
             const SizedBox(width: 8),
             _Kpi(
-              label: 'Stock value now',
+              label: l.stockValueNow,
               value: Money.format(s.stockValuePaise),
               detail: s.productsWithoutCost > 0
-                  ? '${s.productsWithoutCost} item${s.productsWithoutCost == 1 ? '' : 's'} with no cost'
-                  : 'At average cost',
+                  ? l.itemsWithNoCost(s.productsWithoutCost)
+                  : l.atAverageCost,
             ),
           ],
         ),
@@ -172,11 +179,18 @@ class _Kpi extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   value,
-                  style: text.headlineSmall?.copyWith(color: valueColor ?? fg, fontWeight: FontWeight.w700),
+                  style: text.headlineSmall?.copyWith(
+                    color: valueColor ?? fg,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(height: 2),
-              Text(detail, style: text.bodySmall?.copyWith(color: sub), maxLines: 2),
+              Text(
+                detail,
+                style: text.bodySmall?.copyWith(color: sub),
+                maxLines: 2,
+              ),
             ],
           ),
         ),
@@ -196,9 +210,7 @@ class _SalesChartCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final hasSales = buckets.any((b) => b.totalPaise > 0);
     final monthly = buckets.isNotEmpty && buckets.first.monthly;
-    final dayFmt = DateFormat('d MMM');
-    final monthFmt = DateFormat('MMM yy');
-    final monthLong = DateFormat('MMMM yyyy');
+    final l = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -206,23 +218,37 @@ class _SalesChartCard extends StatelessWidget {
             ? Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
-                  child: Text('No sales in this period',
-                      style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                  child: Text(
+                    l.noSalesInPeriod,
+                    style: text.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(monthly ? 'Per month' : 'Per day', style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                  Text(
+                    monthly ? l.perMonth : l.perDay,
+                    style: text.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   SimpleBarChart(
                     formatValue: Money.compact,
                     points: [
                       for (final b in buckets)
                         ChartPoint(
-                          label: monthly ? monthFmt.format(Dates.fromStore(b.start)) : dayFmt.format(Dates.fromStore(b.start)),
+                          label: Dates.format(
+                            Dates.fromStore(b.start),
+                            monthly ? 'MMM yy' : 'd MMM',
+                            l,
+                          ),
                           value: b.totalPaise,
-                          tooltip: '${monthly ? monthLong.format(Dates.fromStore(b.start)) : Dates.display(b.start)}'
+                          tooltip:
+                              '${monthly ? Dates.format(Dates.fromStore(b.start), 'MMMM yyyy', l) : Dates.display(b.start, l)}'
                               ' · ${Money.format(b.totalPaise)}',
                         ),
                     ],
@@ -249,6 +275,7 @@ class _TopSellers extends StatelessWidget {
     final sold = rows.where((r) => r.soldMilli > 0).toList()
       ..sort((a, b) => b.soldPaise.compareTo(a.soldPaise));
     final top = sold.take(5).toList();
+    final l = context.l10n;
     final max = top.isEmpty ? 1 : top.first.soldPaise;
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -257,14 +284,21 @@ class _TopSellers extends StatelessWidget {
           if (top.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('Nothing sold in this period',
-                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(
+                l.nothingSoldInPeriod,
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
           for (var i = 0; i < top.length; i++)
             InkWell(
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => ProductDetailScreen(productId: top[i].product.id!)),
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ProductDetailScreen(productId: top[i].product.id!),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
@@ -275,13 +309,25 @@ class _TopSellers extends StatelessWidget {
                       children: [
                         SizedBox(
                           width: 22,
-                          child: Text('${i + 1}', style: text.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                          child: Text(
+                            '${i + 1}',
+                            style: text.titleSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                         ),
                         Expanded(
-                          child: Text(top[i].product.displayName,
-                              style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            top[i].product.displayName,
+                            style: text.titleSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        Text(Money.format(top[i].soldPaise), style: text.titleSmall),
+                        Text(
+                          Money.format(top[i].soldPaise),
+                          style: text.titleSmall,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -302,8 +348,15 @@ class _TopSellers extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           Text(
-                            '${Qty.format(top[i].soldMilli)} ${top[i].product.unit.short} sold',
-                            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                            l.qtySold(
+                              l.qtyWithUnit(
+                                Qty.format(top[i].soldMilli),
+                                top[i].product.unit,
+                              ),
+                            ),
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -314,11 +367,13 @@ class _TopSellers extends StatelessWidget {
             ),
           const Divider(height: 1),
           ListTile(
-            title: const Text('All products: bought, sold, profit'),
+            title: Text(l.allProductsReport),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => ProductReportScreen(range: range)),
+              MaterialPageRoute(
+                builder: (_) => ProductReportScreen(range: range),
+              ),
             ),
           ),
         ],
@@ -328,7 +383,11 @@ class _TopSellers extends StatelessWidget {
 }
 
 class _SlowMoversCard extends StatelessWidget {
-  const _SlowMoversCard({required this.items, required this.days, required this.onDays});
+  const _SlowMoversCard({
+    required this.items,
+    required this.days,
+    required this.onDays,
+  });
 
   final List<SlowMover> items;
   final int days;
@@ -338,6 +397,7 @@ class _SlowMoversCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -350,7 +410,7 @@ class _SlowMoversCard extends StatelessWidget {
               children: [
                 for (final d in const [15, 30, 60, 90])
                   ChoiceChip(
-                    label: Text('$d days'),
+                    label: Text(l.daysCount(d)),
                     selected: d == days,
                     onSelected: (_) => onDays(d),
                   ),
@@ -361,8 +421,10 @@ class _SlowMoversCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(20),
               child: Text(
-                'Every product in stock sold at least once in the last $days days.',
-                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                l.everythingSold(days),
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -370,11 +432,13 @@ class _SlowMoversCard extends StatelessWidget {
           if (items.length > 5) ...[
             const Divider(height: 1),
             ListTile(
-              title: Text('See all ${items.length}'),
+              title: Text(l.seeAll(items.length)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => SlowMoversScreen(items: items, days: days)),
+                MaterialPageRoute(
+                  builder: (_) => SlowMoversScreen(items: items, days: days),
+                ),
               ),
             ),
           ],
@@ -393,6 +457,7 @@ class _SuppliersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -400,17 +465,27 @@ class _SuppliersCard extends StatelessWidget {
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('No purchases in this period',
-                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(
+                l.noPurchasesInPeriod,
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
           for (final s in items.take(5))
             ListTile(
               title: Text(s.name),
-              subtitle: Text('${s.purchaseCount} purchase${s.purchaseCount == 1 ? '' : 's'}'),
-              trailing: Text(Money.format(s.totalPaise), style: text.titleSmall),
+              subtitle: Text(l.purchaseCount(s.purchaseCount)),
+              trailing: Text(
+                Money.format(s.totalPaise),
+                style: text.titleSmall,
+              ),
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => SupplierDetailScreen(supplierId: s.supplierId)),
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SupplierDetailScreen(supplierId: s.supplierId),
+                ),
               ),
             ),
         ],

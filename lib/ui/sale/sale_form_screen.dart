@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/pickers.dart';
@@ -49,8 +50,15 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
     _billNo = TextEditingController(text: s?.billNo);
     _notes = TextEditingController(text: s?.notes);
     _lines = List.of(s?.lines ?? const []);
-    _showCustomer = s != null && (s.customerName != null || s.customerPhone != null || s.billNo != null || s.notes != null);
-    _originalQty = {for (final l in s?.lines ?? const <SaleLine>[]) l.productId: l.qtyMilli};
+    _showCustomer =
+        s != null &&
+        (s.customerName != null ||
+            s.customerPhone != null ||
+            s.billNo != null ||
+            s.notes != null);
+    _originalQty = {
+      for (final l in s?.lines ?? const <SaleLine>[]) l.productId: l.qtyMilli,
+    };
   }
 
   @override
@@ -66,7 +74,7 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
   Future<void> _addLine() async {
     final product = await ProductPickerScreen.open(
       context,
-      title: 'What was sold?',
+      title: context.l10n.whatWasSold,
       excludeIds: _lines.map((l) => l.productId).toSet(),
     );
     if (product == null || !mounted) return;
@@ -75,7 +83,11 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
       await _editLine(existing);
       return;
     }
-    final line = await editSaleLine(context, product: product, availableMilli: _available(product));
+    final line = await editSaleLine(
+      context,
+      product: product,
+      availableMilli: _available(product),
+    );
     if (line != null) setState(() => _lines.add(line));
   }
 
@@ -94,8 +106,9 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
 
   Future<void> _save() async {
     setState(() => _showErrors = true);
+    final l = context.l10n;
     if (_lines.isEmpty) {
-      showError(context, 'Add at least one item.');
+      showError(context, l.errAddItem);
       return;
     }
     final store = context.read<AppStore>();
@@ -117,7 +130,10 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
       }
       if (!mounted) return;
       Navigator.pop(context, true);
-      showMessage(context, _editing ? 'Sale updated' : 'Sale saved · ${Money.format(_total)}');
+      showMessage(
+        context,
+        _editing ? l.saleUpdated : l.saleSaved(Money.format(_total)),
+      );
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -129,19 +145,20 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Edit sale' : 'New sale')),
+      appBar: AppBar(title: Text(_editing ? l.editSale : l.newSale)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           DateField(value: _date, onChanged: (d) => setState(() => _date = d)),
-          const SectionLabel('Items sold'),
+          SectionLabel(l.itemsSold),
           if (_lines.isEmpty)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'No items yet. Tap "Add item" to choose what was sold.',
+                  l.noItemsSaleHint,
                   style: text.bodyMedium?.copyWith(
                     color: _showErrors ? scheme.error : scheme.onSurfaceVariant,
                   ),
@@ -161,7 +178,7 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
           FilledButton.tonalIcon(
             onPressed: _addLine,
             icon: const Icon(Icons.add),
-            label: const Text('Add item'),
+            label: Text(l.addItem),
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
           ),
           const SizedBox(height: 16),
@@ -169,33 +186,33 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
             TextButton.icon(
               onPressed: () => setState(() => _showCustomer = true),
               icon: const Icon(Icons.person_add_alt_outlined),
-              label: const Text('Add customer details (optional)'),
+              label: Text(l.addCustomerDetails),
             )
           else ...[
-            const SectionLabel('Customer (optional)'),
+            SectionLabel(l.customerOptional),
             TextField(
               controller: _customer,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Customer name',
-                prefixIcon: Icon(Icons.person_outline),
+              decoration: InputDecoration(
+                labelText: l.customerName,
+                prefixIcon: const Icon(Icons.person_outline),
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Customer phone',
-                prefixIcon: Icon(Icons.phone_outlined),
+              decoration: InputDecoration(
+                labelText: l.customerPhone,
+                prefixIcon: const Icon(Icons.phone_outlined),
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _billNo,
-              decoration: const InputDecoration(
-                labelText: 'Bill no.',
-                prefixIcon: Icon(Icons.receipt_outlined),
+              decoration: InputDecoration(
+                labelText: l.billNoLabel,
+                prefixIcon: const Icon(Icons.receipt_outlined),
               ),
             ),
             const SizedBox(height: 12),
@@ -204,18 +221,18 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
               minLines: 1,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Notes',
-                prefixIcon: Icon(Icons.notes_outlined),
+              decoration: InputDecoration(
+                labelText: l.notes,
+                prefixIcon: const Icon(Icons.notes_outlined),
               ),
             ),
           ],
         ],
       ),
       bottomNavigationBar: SaveBar(
-        label: 'Bill total',
+        label: l.billTotal,
         totalPaise: _total,
-        buttonLabel: _editing ? 'Save changes' : 'Save sale',
+        buttonLabel: _editing ? l.saveChanges : l.saveSale,
         onPressed: _saving ? null : _save,
       ),
     );
@@ -223,7 +240,11 @@ class _SaleFormScreenState extends State<SaleFormScreen> {
 }
 
 class _SaleLineCard extends StatelessWidget {
-  const _SaleLineCard({required this.line, required this.onTap, required this.onRemove});
+  const _SaleLineCard({
+    required this.line,
+    required this.onTap,
+    required this.onRemove,
+  });
 
   final SaleLine line;
   final VoidCallback onTap;
@@ -234,6 +255,7 @@ class _SaleLineCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final unit = line.productUnit ?? StockUnit.piece;
+    final l = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -249,14 +271,20 @@ class _SaleLineCard extends StatelessWidget {
                     Text(line.productName ?? '', style: text.titleSmall),
                     const SizedBox(height: 2),
                     Text(
-                      '${Qty.format(line.qtyMilli)} ${unit.short} × ${Money.format(line.ratePaise)}',
-                      style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      '${l.qtyWithUnit(Qty.format(line.qtyMilli), unit)} × ${Money.format(line.ratePaise)}',
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               Text(Money.format(line.totalPaise), style: text.titleSmall),
-              IconButton(tooltip: 'Remove', icon: const Icon(Icons.close), onPressed: onRemove),
+              IconButton(
+                tooltip: l.remove,
+                icon: const Icon(Icons.close),
+                onPressed: onRemove,
+              ),
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/dates.dart';
+import '../../l10n/l10n.dart';
 import '../widgets/pickers.dart';
 import 'purchase_list.dart';
 
@@ -18,14 +19,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Purchases')),
+      appBar: AppBar(title: Text(context.l10n.purchases)),
       body: PurchaseList(
         range: _range,
         header: Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: DateRangeChip(value: _range, onChanged: (r) => setState(() => _range = r)),
+            child: DateRangeChip(
+              value: _range,
+              onChanged: (r) => setState(() => _range = r),
+            ),
           ),
         ),
       ),

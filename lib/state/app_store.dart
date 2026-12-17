@@ -16,15 +16,15 @@ import '../data/supplier_repository.dart';
 /// to this store; every write bumps [revision] so open lists reload.
 class AppStore extends ChangeNotifier {
   AppStore(this.database)
-      : settings = SettingsRepository(database.db),
-        shops = ShopRepository(database.db),
-        products = ProductRepository(database.db),
-        suppliers = SupplierRepository(database.db),
-        purchases = PurchaseRepository(database.db),
-        sales = SaleRepository(database.db),
-        adjustments = AdjustmentRepository(database.db),
-        insights = InsightsRepository(database.db),
-        reports = ReportRepository(database.db);
+    : settings = SettingsRepository(database.db),
+      shops = ShopRepository(database.db),
+      products = ProductRepository(database.db),
+      suppliers = SupplierRepository(database.db),
+      purchases = PurchaseRepository(database.db),
+      sales = SaleRepository(database.db),
+      adjustments = AdjustmentRepository(database.db),
+      insights = InsightsRepository(database.db),
+      reports = ReportRepository(database.db);
 
   final AppDatabase database;
   final SettingsRepository settings;
@@ -43,6 +43,11 @@ class AppStore extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
 
+  /// App language: 'en' or 'ta'. Only the app's own labels change; names
+  /// typed by the user are always shown as typed.
+  String _language = 'en';
+  String get language => _language;
+
   Shop? _shop;
   Shop? get shop => _shop;
 
@@ -55,6 +60,8 @@ class AppStore extends ChangeNotifier {
       (m) => m.name == mode,
       orElse: () => ThemeMode.system,
     );
+    final lang = await settings.get('language');
+    _language = lang == 'ta' ? 'ta' : 'en';
     _shop = await shops.get();
     _ready = true;
     notifyListeners();
@@ -64,6 +71,13 @@ class AppStore extends ChangeNotifier {
     await settings.set('theme_mode', mode.name);
     _themeMode = mode;
     notifyListeners();
+  }
+
+  Future<void> setLanguage(String language) async {
+    await settings.set('language', language);
+    _language = language;
+    // Bump the revision too, so lists that format dates reload in the new language.
+    changed();
   }
 
   Future<void> saveShop(Shop shop) async {

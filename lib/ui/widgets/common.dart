@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_exception.dart';
+import '../../l10n/l10n.dart';
 
 /// Friendly empty-list placeholder with icon, title, hint and optional action.
 class EmptyState extends StatelessWidget {
@@ -41,7 +42,9 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 message!,
-                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -68,10 +71,10 @@ class SectionLabel extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: scheme.primary,
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w600,
-            ),
+          color: scheme.primary,
+          letterSpacing: 0.8,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -96,10 +99,8 @@ class Tag extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: c,
-              fontWeight: FontWeight.w600,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: c, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -108,40 +109,55 @@ class Tag extends StatelessWidget {
 void showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(milliseconds: 2500)));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(milliseconds: 2500),
+      ),
+    );
 }
 
-/// Shows an [AppException] message as is, anything else as a generic error.
+/// Shows an [AppException] message in the app language, anything else as a
+/// generic error.
 void showError(BuildContext context, Object error) {
-  final msg = switch (error) {
-    AppException e => e.message,
-    String s => s,
-    _ => 'Something went wrong: $error',
-  };
+  final msg = errorText(context.l10n, error);
   final scheme = Theme.of(context).colorScheme;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(msg, style: TextStyle(color: scheme.onErrorContainer)),
-      backgroundColor: scheme.errorContainer,
-    ));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(msg, style: TextStyle(color: scheme.onErrorContainer)),
+        backgroundColor: scheme.errorContainer,
+      ),
+    );
 }
+
+/// User-facing text for an error.
+String errorText(AppLocalizations l, Object error) => switch (error) {
+  AppException e => e.text(l),
+  String s => s,
+  _ => l.somethingWrong('$error'),
+};
 
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Delete',
+  String? confirmLabel,
   bool destructive = true,
 }) async {
   final scheme = Theme.of(context).colorScheme;
+  final l = context.l10n;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.cancel),
+        ),
         FilledButton(
           style: destructive
               ? FilledButton.styleFrom(
@@ -151,7 +167,7 @@ Future<bool> confirm(
                 )
               : FilledButton.styleFrom(minimumSize: const Size(64, 40)),
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? l.delete),
         ),
       ],
     ),

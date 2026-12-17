@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/app_store.dart';
 import 'more/more_screen.dart';
 import 'purchase/purchase_form_screen.dart';
@@ -34,16 +35,20 @@ class _HomeShellState extends State<HomeShell> {
   /// The main action button for the current tab. It lives here (not in the
   /// tab screens) so that snack bars push it up instead of covering it.
   Widget? _fab() {
+    final l = context.l10n;
     final (String label, Widget Function() screen)? action = switch (_index) {
-      0 => ('Add product', () => const ProductFormScreen()),
-      1 => ('New purchase', () => const PurchaseFormScreen()),
-      2 => ('New sale', () => const SaleFormScreen()),
+      0 => (l.addProduct, () => const ProductFormScreen()),
+      1 => (l.newPurchase, () => const PurchaseFormScreen()),
+      2 => (l.newSale, () => const SaleFormScreen()),
       _ => null,
     };
     if (action == null) return null;
     return FloatingActionButton.extended(
-      key: ValueKey(action.$1),
-      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => action.$2())),
+      key: ValueKey(_index),
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => action.$2()),
+      ),
       icon: const Icon(Icons.add),
       label: Text(action.$1),
     );
@@ -51,37 +56,38 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
       floatingActionButton: _fab(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: _StockIcon(Icons.inventory_2_outlined),
-            selectedIcon: _StockIcon(Icons.inventory_2),
-            label: 'Stock',
+            icon: const _StockIcon(Icons.inventory_2_outlined),
+            selectedIcon: const _StockIcon(Icons.inventory_2),
+            label: l.tabStock,
           ),
           NavigationDestination(
-            icon: Icon(Icons.add_shopping_cart_outlined),
-            selectedIcon: Icon(Icons.add_shopping_cart),
-            label: 'Purchase',
+            icon: const Icon(Icons.add_shopping_cart_outlined),
+            selectedIcon: const Icon(Icons.add_shopping_cart),
+            label: l.tabPurchase,
           ),
           NavigationDestination(
-            icon: Icon(Icons.point_of_sale_outlined),
-            selectedIcon: Icon(Icons.point_of_sale),
-            label: 'Sale',
+            icon: const Icon(Icons.point_of_sale_outlined),
+            selectedIcon: const Icon(Icons.point_of_sale),
+            label: l.tabSale,
           ),
           NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Reports',
+            icon: const Icon(Icons.insights_outlined),
+            selectedIcon: const Icon(Icons.insights),
+            label: l.tabReports,
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu),
-            selectedIcon: Icon(Icons.menu_open),
-            label: 'More',
+            icon: const Icon(Icons.menu),
+            selectedIcon: const Icon(Icons.menu_open),
+            label: l.tabMore,
           ),
         ],
       ),
@@ -109,7 +115,9 @@ class _StockIconState extends State<_StockIcon> {
     if (store.revision != _revision) {
       _revision = store.revision;
       store.products.counts().then((c) {
-        if (mounted && c.low + c.out != _count) setState(() => _count = c.low + c.out);
+        if (mounted && c.low + c.out != _count) {
+          setState(() => _count = c.low + c.out);
+        }
       });
     }
     return Badge(
@@ -117,7 +125,9 @@ class _StockIconState extends State<_StockIcon> {
       label: Text('$_count'),
       backgroundColor: StockColors.low(Theme.of(context).colorScheme),
       // Dark-mode orange is light, so it needs dark text to stay readable.
-      textColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.white,
+      textColor: Theme.of(context).brightness == Brightness.dark
+          ? Colors.black
+          : Colors.white,
       child: Icon(widget.icon),
     );
   }

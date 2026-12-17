@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../data/insights_repository.dart';
 import '../../data/models.dart';
 import '../../data/product_repository.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
@@ -30,13 +31,21 @@ class _StockScreenState extends State<StockScreen> {
     final store = context.watch<AppStore>();
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(store.shop?.name ?? 'Stock', maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text('Stock', style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(
+              store.shop?.name ?? l.tabStock,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              l.tabStock,
+              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ],
         ),
         actions: [
@@ -46,7 +55,7 @@ class _StockScreenState extends State<StockScreen> {
               CheckedPopupMenuItem(
                 value: 'inactive',
                 checked: _showInactive,
-                child: const Text('Show inactive products'),
+                child: Text(l.showInactiveProducts),
               ),
             ],
           ),
@@ -57,7 +66,7 @@ class _StockScreenState extends State<StockScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: SearchField(
-              hint: 'Search by code or name',
+              hint: l.searchCodeOrName,
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
@@ -69,15 +78,25 @@ class _StockScreenState extends State<StockScreen> {
                 child: Card(
                   color: scheme.primaryContainer,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
                         _SummaryCell(
-                          label: "Today's sales\n${d.todayBills} bill${d.todayBills == 1 ? '' : 's'}",
+                          label:
+                              '${l.todaysSales}\n${l.billCount(d.todayBills)}',
                           value: Money.format(d.todaySalesPaise),
                         ),
-                        _SummaryCell(label: 'Sales this month', value: Money.format(d.monthSalesPaise)),
-                        _SummaryCell(label: 'Bought this month', value: Money.format(d.monthPurchasesPaise)),
+                        _SummaryCell(
+                          label: l.salesThisMonth,
+                          value: Money.format(d.monthSalesPaise),
+                        ),
+                        _SummaryCell(
+                          label: l.boughtThisMonth,
+                          value: Money.format(d.monthPurchasesPaise),
+                        ),
                       ],
                     ),
                   ),
@@ -91,7 +110,7 @@ class _StockScreenState extends State<StockScreen> {
               child: Row(
                 children: [
                   _FilterCard(
-                    label: 'All items',
+                    label: l.allItems,
                     count: c.total,
                     color: scheme.primary,
                     selected: _filter == StockFilter.all,
@@ -99,7 +118,7 @@ class _StockScreenState extends State<StockScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterCard(
-                    label: 'Low stock',
+                    label: l.lowStock,
                     count: c.low + c.out,
                     color: StockColors.low(scheme),
                     selected: _filter == StockFilter.low,
@@ -107,7 +126,7 @@ class _StockScreenState extends State<StockScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterCard(
-                    label: 'Out of stock',
+                    label: l.outOfStock,
                     count: c.out,
                     color: StockColors.out(scheme),
                     selected: _filter == StockFilter.out,
@@ -130,21 +149,21 @@ class _StockScreenState extends State<StockScreen> {
                   if (_query.isNotEmpty) {
                     return EmptyState(
                       icon: Icons.search_off,
-                      title: 'No product matches "$_query"',
-                      message: 'Try another code or name.',
+                      title: l.noProductMatches(_query),
+                      message: l.tryAnotherCodeOrName,
                     );
                   }
                   if (_filter != StockFilter.all) {
-                    return const EmptyState(
+                    return EmptyState(
                       icon: Icons.check_circle_outline,
-                      title: 'Nothing here',
-                      message: 'All products have enough stock.',
+                      title: l.nothingHere,
+                      message: l.allProductsEnoughStock,
                     );
                   }
-                  return const EmptyState(
+                  return EmptyState(
                     icon: Icons.inventory_2_outlined,
-                    title: 'No products yet',
-                    message: 'Tap "Add product" to add your first item.',
+                    title: l.noProductsYet,
+                    message: l.noProductsYetHint,
                   );
                 }
                 return ListView.separated(
@@ -156,7 +175,8 @@ class _StockScreenState extends State<StockScreen> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProductDetailScreen(productId: products[i].id!),
+                        builder: (_) =>
+                            ProductDetailScreen(productId: products[i].id!),
                       ),
                     ),
                   ),
@@ -191,11 +211,15 @@ class _FilterCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Expanded(
       child: Material(
-        color: selected ? color.withValues(alpha: 0.14) : scheme.surfaceContainerLow,
+        color: selected
+            ? color.withValues(alpha: 0.14)
+            : scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? color : scheme.outlineVariant.withValues(alpha: 0.6),
+            color: selected
+                ? color
+                : scheme.outlineVariant.withValues(alpha: 0.6),
             width: selected ? 1.4 : 1,
           ),
         ),
@@ -209,11 +233,16 @@ class _FilterCard extends StatelessWidget {
               children: [
                 Text(
                   '$count',
-                  style: text.titleLarge?.copyWith(color: color, fontWeight: FontWeight.w700),
+                  style: text.titleLarge?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(
                   label,
-                  style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                  style: text.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -247,12 +276,17 @@ class _SummaryCell extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
-                style: text.titleMedium?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w700),
+                style: text.titleMedium?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             Text(
               label,
-              style: text.labelSmall?.copyWith(color: scheme.onPrimaryContainer),
+              style: text.labelSmall?.copyWith(
+                color: scheme.onPrimaryContainer,
+              ),
               maxLines: 2,
             ),
           ],

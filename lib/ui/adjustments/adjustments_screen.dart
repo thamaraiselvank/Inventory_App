@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../core/qty.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
@@ -16,15 +17,16 @@ class AdjustmentsScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, Adjustment a) async {
     final store = context.read<AppStore>();
+    final l = context.l10n;
     final ok = await confirm(
       context,
-      title: 'Delete adjustment?',
-      message: 'Stock of ${a.productName} will be changed back.',
+      title: l.deleteAdjustmentQ,
+      message: l.deleteAdjustmentMsg(a.productName ?? ''),
     );
     if (!ok || !context.mounted) return;
     try {
       await store.write(() => store.adjustments.delete(a.id!));
-      if (context.mounted) showMessage(context, 'Adjustment deleted');
+      if (context.mounted) showMessage(context, l.adjustmentDeleted);
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
@@ -35,8 +37,9 @@ class AdjustmentsScreen extends StatelessWidget {
     final store = context.read<AppStore>();
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Stock adjustments')),
+      appBar: AppBar(title: Text(l.stockAdjustments)),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'new-adjustment',
         onPressed: () => Navigator.push(
@@ -44,16 +47,16 @@ class AdjustmentsScreen extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const AdjustmentFormScreen()),
         ),
         icon: const Icon(Icons.tune),
-        label: const Text('Adjust stock'),
+        label: Text(l.adjustStock),
       ),
       body: Loader<List<Adjustment>>(
         load: store.adjustments.list,
         builder: (context, items) {
           if (items.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.tune,
-              title: 'No adjustments',
-              message: 'Use this for damaged, lost or returned items, or to correct a count.',
+              title: l.noAdjustments,
+              message: l.noAdjustmentsHint,
             );
           }
           return ListView.separated(
@@ -63,25 +66,30 @@ class AdjustmentsScreen extends StatelessWidget {
             itemBuilder: (context, i) {
               final a = items[i];
               final unit = a.productUnit ?? StockUnit.piece;
-              final color = a.qtyMilli < 0 ? StockColors.out(scheme) : scheme.primary;
+              final color = a.qtyMilli < 0
+                  ? StockColors.out(scheme)
+                  : scheme.primary;
               return Card(
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   contentPadding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
                   title: Text(a.productName ?? ''),
                   subtitle: Text(
-                    '${a.reason} · ${Dates.friendly(a.date)}${a.notes == null ? '' : '\n${a.notes}'}',
+                    '${l.adjustmentReason(a.reason)} · ${Dates.friendly(a.date, l)}${a.notes == null ? '' : '\n${a.notes}'}',
                   ),
                   isThreeLine: a.notes != null,
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${a.qtyMilli > 0 ? '+' : ''}${Qty.format(a.qtyMilli)} ${unit.short}',
-                        style: text.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
+                        '${a.qtyMilli > 0 ? '+' : ''}${l.qtyWithUnit(Qty.format(a.qtyMilli), unit)}',
+                        style: text.titleMedium?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       IconButton(
-                        tooltip: 'Delete',
+                        tooltip: l.delete,
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () => _delete(context, a),
                       ),

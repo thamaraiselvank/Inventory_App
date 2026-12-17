@@ -161,7 +161,7 @@ void main() {
       expect(all.map((p) => p.date), ['2026-12-10', '2026-12-05', '2026-11-02']);
       expect(all.first.itemsPreview, 'Tiffin Box');
 
-      final dec = await purchases.list(range: const DateRange('2026-12-01', '2026-12-31', 'Dec'));
+      final dec = await purchases.list(range: const DateRange('2026-12-01', '2026-12-31'));
       expect(dec, hasLength(2));
 
       final bySupplier = await purchases.list(supplierId: other);

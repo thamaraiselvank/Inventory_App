@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../l10n/l10n.dart';
 import 'app_exception.dart';
 import 'models.dart';
 import 'stock_ledger.dart';
@@ -26,8 +27,10 @@ class ProductRepository {
     if (!includeInactive) where.add('p.active = 1');
     final q = query.trim();
     if (q.isNotEmpty) {
-      where.add(r"(p.code_norm LIKE ? ESCAPE '\' OR p.name_norm LIKE ? ESCAPE '\' "
-          r"OR LOWER(COALESCE(p.size, '')) LIKE ? ESCAPE '\')");
+      where.add(
+        r"(p.code_norm LIKE ? ESCAPE '\' OR p.name_norm LIKE ? ESCAPE '\' "
+        r"OR LOWER(COALESCE(p.size, '')) LIKE ? ESCAPE '\')",
+      );
       args.addAll([
         _like(Product.normalizeCode(q)),
         _like(q.toLowerCase()),
@@ -35,12 +38,15 @@ class ProductRepository {
       ]);
     }
     final whereSql = where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}';
-    final rows = await _db.rawQuery('''
+    final rows = await _db.rawQuery(
+      '''
       SELECT * FROM (
         SELECT p.*, ${StockLedger.stockSql} AS stock_milli FROM products p $whereSql
       )
       ORDER BY CASE WHEN code_norm = ? THEN 0 ELSE 1 END, name_norm, size
-    ''', [...args, Product.normalizeCode(q)]);
+    ''',
+      [...args, Product.normalizeCode(q)],
+    );
     final products = rows.map(Product.fromRow).toList();
     switch (filter) {
       case StockFilter.all:
@@ -78,36 +84,35 @@ class ProductRepository {
   }
 
   Future<void> _validate(Product p) async {
-    if (p.code.trim().isEmpty) throw const AppException('Please enter a product code.');
-    if (p.name.trim().isEmpty) throw const AppException('Please enter the product name.');
-    if (p.openingMilli < 0) throw const AppException('Opening stock cannot be negative.');
+    if (p.code.trim().isEmpty) throw AppException((t) => t.errEnterCode);
+    if (p.name.trim().isEmpty) throw AppException((t) => t.errEnterProductName);
+    if (p.openingMilli < 0) throw AppException((t) => t.errOpeningNegative);
     if (!p.unit.allowsDecimal && p.openingMilli % 1000 != 0) {
-      throw AppException('Opening stock must be a whole number of ${p.unit.short}.');
+      throw AppException((t) => t.errOpeningWhole(t.unitShort(p.unit)));
     }
     final owner = await findByCode(p.code, excludeId: p.id);
     if (owner != null) {
-      throw AppException(
-        'Code ${owner.code} is already used by ${owner.displayName}. '
-        'Each product needs a unique code.',
-      );
+      throw AppException((t) => t.errCodeUsed(owner.code, owner.displayName));
     }
   }
 
   Future<int> insert(Product p) async {
     await _validate(p);
     final now = DateTime.now().toIso8601String();
-    return _db.insert('products', {...p.toRow(), 'created_at': now, 'updated_at': now});
+    return _db.insert('products', {
+      ...p.toRow(),
+      'created_at': now,
+      'updated_at': now,
+    });
   }
 
   Future<void> update(Product p) async {
     if (p.id == null) throw ArgumentError('Product id is required for update');
     await _validate(p);
     final old = await get(p.id!);
-    if (old == null) throw const AppException('Product not found.');
+    if (old == null) throw AppException((t) => t.errProductNotFound);
     if (old.unit != p.unit && await hasTransactions(p.id!)) {
-      throw const AppException(
-        'The stock unit cannot be changed after purchases or sales are recorded.',
-      );
+      throw AppException((t) => t.errUnitLocked);
     }
     await _db.transaction((tx) async {
       await tx.update(
@@ -121,11 +126,14 @@ class ProductRepository {
   }
 
   Future<bool> hasTransactions(int id) async {
-    final rows = await _db.rawQuery('''
+    final rows = await _db.rawQuery(
+      '''
       SELECT EXISTS(SELECT 1 FROM purchase_lines WHERE product_id = ?)
           OR EXISTS(SELECT 1 FROM sale_lines WHERE product_id = ?)
           OR EXISTS(SELECT 1 FROM adjustments WHERE product_id = ?) AS used
-    ''', [id, id, id]);
+    ''',
+      [id, id, id],
+    );
     return (rows.first['used'] as int) == 1;
   }
 
@@ -133,20 +141,17 @@ class ProductRepository {
   /// Products with history must be marked inactive instead.
   Future<void> delete(int id) async {
     if (await hasTransactions(id)) {
-      throw const AppException(
-        'This product has purchase or sale history, so it cannot be deleted. '
-        'Mark it inactive instead.',
-      );
+      throw AppException((t) => t.errProductHasHistory);
     }
     await _db.delete('products', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> setActive(int id, bool active) => _db.update(
-        'products',
-        {'active': active ? 1 : 0, 'updated_at': DateTime.now().toIso8601String()},
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+    'products',
+    {'active': active ? 1 : 0, 'updated_at': DateTime.now().toIso8601String()},
+    where: 'id = ?',
+    whereArgs: [id],
+  );
 
   Future<({int total, int low, int out})> counts() async {
     final all = await list();

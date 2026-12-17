@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
+import 'common.dart';
 
 /// Loads data with [load] and rebuilds with [builder]. Reloads whenever the
 /// store's revision changes (any data write) or [deps] change, and keeps
@@ -32,17 +34,20 @@ class _LoaderState<T> extends State<Loader<T>> {
 
   void _fetch() {
     final token = ++_token;
-    widget.load().then((value) {
-      if (!mounted || token != _token) return;
-      setState(() {
-        _data = value;
-        _hasData = true;
-        _error = null;
-      });
-    }, onError: (Object e) {
-      if (!mounted || token != _token) return;
-      setState(() => _error = e);
-    });
+    widget.load().then(
+      (value) {
+        if (!mounted || token != _token) return;
+        setState(() {
+          _data = value;
+          _hasData = true;
+          _error = null;
+        });
+      },
+      onError: (Object e) {
+        if (!mounted || token != _token) return;
+        setState(() => _error = e);
+      },
+    );
   }
 
   bool _depsChanged() {
@@ -65,7 +70,10 @@ class _LoaderState<T> extends State<Loader<T>> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text('Something went wrong.\n$_error', textAlign: TextAlign.center),
+          child: Text(
+            '${context.l10n.somethingWrongShort}\n${errorText(context.l10n, _error!)}',
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/qty.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../widgets/common.dart';
 
 /// Stock number with unit, coloured by status (out / low / ok).
@@ -19,30 +20,42 @@ class StockBadge extends StatelessWidget {
     final color = product.isOut
         ? StockColors.out(scheme)
         : product.isLow
-            ? StockColors.low(scheme)
-            : StockColors.ok(scheme);
-    final status = product.isOut ? 'Out of stock' : (product.isLow ? 'Low stock' : null);
+        ? StockColors.low(scheme)
+        : StockColors.ok(scheme);
+    final l = context.l10n;
+    final status = product.isOut
+        ? l.outOfStock
+        : (product.isLow ? l.lowStock : null);
     return Column(
-      crossAxisAlignment: large ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      crossAxisAlignment: large
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              Qty.format(product.stockMilli),
-              style: (large ? text.displaySmall : text.titleLarge)?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                Qty.format(product.stockMilli),
+                style: (large ? text.displaySmall : text.titleLarge)?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Text(product.unit.short, style: text.bodySmall?.copyWith(color: color)),
-          ],
+              const SizedBox(width: 4),
+              Text(
+                l.unitShort(product.unit),
+                style: text.bodySmall?.copyWith(color: color),
+              ),
+            ],
+          ),
         ),
-        if (status != null) Text(status, style: text.labelSmall?.copyWith(color: color)),
+        if (status != null)
+          Text(status, style: text.labelSmall?.copyWith(color: color)),
       ],
     );
   }
@@ -50,7 +63,12 @@ class StockBadge extends StatelessWidget {
 
 /// One product row in the stock list.
 class ProductTile extends StatelessWidget {
-  const ProductTile({super.key, required this.product, this.onTap, this.trailing});
+  const ProductTile({
+    super.key,
+    required this.product,
+    this.onTap,
+    this.trailing,
+  });
 
   final Product product;
   final VoidCallback? onTap;
@@ -88,9 +106,12 @@ class ProductTile extends StatelessWidget {
                         if (product.category != null)
                           Text(
                             product.category!,
-                            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                        if (!product.active) Tag('Inactive', color: scheme.outline),
+                        if (!product.active)
+                          Tag(context.l10n.inactive, color: scheme.outline),
                       ],
                     ),
                   ],
@@ -141,7 +162,7 @@ class _SearchFieldState extends State<SearchField> {
         suffixIcon: _controller.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear',
+                tooltip: context.l10n.clear,
                 icon: const Icon(Icons.close),
                 onPressed: () {
                   _controller.clear();

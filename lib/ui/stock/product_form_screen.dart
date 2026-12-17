@@ -5,6 +5,7 @@ import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/app_exception.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/save_bar.dart';
@@ -48,10 +49,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _size = TextEditingController(text: p?.size);
     _category = TextEditingController(text: p?.category);
     _opening = TextEditingController(
-      text: p == null ? '' : (p.openingMilli == 0 ? '' : Qty.format(p.openingMilli)),
+      text: p == null
+          ? ''
+          : (p.openingMilli == 0 ? '' : Qty.format(p.openingMilli)),
     );
     _price = TextEditingController(
-      text: p?.sellingPricePaise == null ? '' : Money.toInput(p!.sellingPricePaise!),
+      text: p?.sellingPricePaise == null
+          ? ''
+          : Money.toInput(p!.sellingPricePaise!),
     );
     _lowStock = TextEditingController(
       text: p?.lowStockMilli == null ? '' : Qty.format(p!.lowStockMilli!),
@@ -70,7 +75,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_code, _name, _size, _category, _opening, _price, _lowStock]) {
+    for (final c in [
+      _code,
+      _name,
+      _size,
+      _category,
+      _opening,
+      _price,
+      _lowStock,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -79,7 +92,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   String? _qtyValidator(String? v) {
     if (v == null || v.trim().isEmpty) return null;
     if (Qty.parse(v, allowDecimal: _unit.allowsDecimal) == null) {
-      return _unit.allowsDecimal ? 'Enter a number, e.g. 2.5' : 'Enter a whole number';
+      return _unit.allowsDecimal
+          ? context.l10n.enterNumberEg
+          : context.l10n.enterWholeNumber;
     }
     return null;
   }
@@ -102,9 +117,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       active: widget.product?.active ?? true,
     );
 
-    final owner = await store.products.findByCode(product.code, excludeId: product.id);
+    final owner = await store.products.findByCode(
+      product.code,
+      excludeId: product.id,
+    );
     if (owner != null) {
-      setState(() => _codeError = 'Already used by ${owner.displayName}');
+      setState(
+        () => _codeError = context.l10n.alreadyUsedBy(owner.displayName),
+      );
       return;
     }
 
@@ -119,8 +139,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       }
       if (!mounted) return;
       // Returns the product id so pickers can select a just-added product.
+      final l = context.l10n;
       Navigator.pop(context, id);
-      showMessage(context, _editing ? 'Product updated' : '${product.name} added');
+      showMessage(
+        context,
+        _editing ? l.productUpdated : l.nameAdded(product.name),
+      );
     } on AppException catch (e) {
       if (mounted) showError(context, e);
     } catch (e) {
@@ -133,47 +157,49 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Scaffold(
       bottomNavigationBar: BottomActionBar(
-        label: _editing ? 'Save changes' : 'Add product',
+        label: _editing ? l.saveChanges : l.addProduct,
         onPressed: _saving ? null : _save,
       ),
-      appBar: AppBar(title: Text(_editing ? 'Edit product' : 'Add product')),
+      appBar: AppBar(title: Text(_editing ? l.editProduct : l.addProduct)),
       body: SafeArea(
         child: Form(
           key: _form,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
-              const SectionLabel('Product'),
+              SectionLabel(l.product),
               TextFormField(
                 controller: _code,
                 autofocus: !_editing && widget.initialCode == null,
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
-                  labelText: 'Product code *',
-                  hintText: 'e.g. TB-01',
+                  labelText: l.productCodeRequired,
+                  hintText: l.productCodeHint,
                   prefixIcon: const Icon(Icons.qr_code_2),
                   errorText: _codeError,
-                  helperText: 'Must be unique for every product',
+                  helperText: l.productCodeHelper,
                 ),
                 onChanged: (_) {
                   if (_codeError != null) setState(() => _codeError = null);
                 },
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Please enter a product code' : null,
+                    (v == null || v.trim().isEmpty) ? l.pleaseEnterCode : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _name,
                 autofocus: widget.initialCode != null,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Product name *',
-                  hintText: 'e.g. Tiffin Box',
+                decoration: InputDecoration(
+                  labelText: l.productNameRequired,
+                  hintText: l.productNameHint,
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Please enter the product name' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l.pleaseEnterProductName
+                    : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -182,29 +208,37 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _size,
-                      decoration: const InputDecoration(
-                        labelText: 'Size / variant',
-                        hintText: 'e.g. 3 tier',
+                      decoration: InputDecoration(
+                        labelText: l.sizeVariant,
+                        hintText: l.sizeHint,
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _CategoryField(controller: _category, options: _categories),
+                    child: _CategoryField(
+                      controller: _category,
+                      options: _categories,
+                    ),
                   ),
                 ],
               ),
-              const SectionLabel('Stock'),
-              Text('Count stock in', style: Theme.of(context).textTheme.bodyMedium),
+              SectionLabel(l.tabStock),
+              Text(
+                l.countStockIn,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
                   for (final u in StockUnit.values)
                     ChoiceChip(
-                      label: Text(u.label),
+                      label: Text(l.unitName(u)),
                       selected: _unit == u,
-                      onSelected: _unitLocked ? null : (_) => setState(() => _unit = u),
+                      onSelected: _unitLocked
+                          ? null
+                          : (_) => setState(() => _unit = u),
                     ),
                 ],
               ),
@@ -212,10 +246,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    'Unit can\'t be changed after purchases or sales are recorded.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
+                    l.unitLockedHint,
+                    style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
@@ -226,12 +258,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _opening,
-                      keyboardType: TextInputType.numberWithOptions(decimal: _unit.allowsDecimal),
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: _unit.allowsDecimal,
+                      ),
                       decoration: InputDecoration(
-                        labelText: 'Opening stock',
+                        labelText: l.openingStock,
                         hintText: '0',
-                        suffixText: _unit.short,
-                        helperText: 'Already in shop',
+                        suffixText: l.unitShort(_unit),
+                        helperText: l.alreadyInShop,
                       ),
                       validator: _qtyValidator,
                     ),
@@ -240,32 +274,36 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _lowStock,
-                      keyboardType: TextInputType.numberWithOptions(decimal: _unit.allowsDecimal),
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: _unit.allowsDecimal,
+                      ),
                       decoration: InputDecoration(
-                        labelText: 'Low stock alert',
-                        hintText: 'Optional',
-                        suffixText: _unit.short,
-                        helperText: 'Warn at or below',
+                        labelText: l.lowStockAlert,
+                        hintText: l.optional,
+                        suffixText: l.unitShort(_unit),
+                        helperText: l.warnAtOrBelow,
                       ),
                       validator: _qtyValidator,
                     ),
                   ),
                 ],
               ),
-              const SectionLabel('Price'),
+              SectionLabel(l.price),
               TextFormField(
                 controller: _price,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
-                  labelText: 'Selling price',
-                  hintText: 'Optional',
+                  labelText: l.sellingPrice,
+                  hintText: l.optional,
                   prefixText: '₹ ',
-                  suffixText: 'per ${_unit.key}',
-                  helperText: 'Filled in automatically when you make a sale',
+                  suffixText: l.perUnit(_unit),
+                  helperText: l.sellingPriceHelper,
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  return Money.parse(v) == null ? 'Enter a valid amount' : null;
+                  return Money.parse(v) == null ? l.enterValidAmount : null;
                 },
               ),
             ],
@@ -303,14 +341,18 @@ class _CategoryFieldState extends State<_CategoryField> {
       focusNode: _focus,
       optionsBuilder: (value) {
         final q = value.text.trim().toLowerCase();
-        return widget.options
-            .where((o) => o.toLowerCase().contains(q) && o.toLowerCase() != q);
+        return widget.options.where(
+          (o) => o.toLowerCase().contains(q) && o.toLowerCase() != q,
+        );
       },
       fieldViewBuilder: (context, ctrl, focus, onSubmit) => TextFormField(
         controller: ctrl,
         focusNode: focus,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: 'Category', hintText: 'e.g. Tiffin'),
+        decoration: InputDecoration(
+          labelText: context.l10n.category,
+          hintText: context.l10n.categoryHint,
+        ),
       ),
       optionsViewBuilder: (context, onSelected, opts) => Align(
         alignment: Alignment.topLeft,
@@ -324,7 +366,11 @@ class _CategoryFieldState extends State<_CategoryField> {
               shrinkWrap: true,
               children: [
                 for (final o in opts)
-                  ListTile(dense: true, title: Text(o), onTap: () => onSelected(o)),
+                  ListTile(
+                    dense: true,
+                    title: Text(o),
+                    onTap: () => onSelected(o),
+                  ),
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/dates.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../stock/product_form_screen.dart';
 import '../stock/stock_widgets.dart';
@@ -12,14 +13,20 @@ import 'loader.dart';
 
 /// A read-only field that opens a date picker. Value is a stored date string.
 class DateField extends StatelessWidget {
-  const DateField({super.key, required this.value, required this.onChanged, this.label = 'Date'});
+  const DateField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+  });
 
   final String value;
   final ValueChanged<String> onChanged;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () async {
@@ -33,10 +40,12 @@ class DateField extends StatelessWidget {
       },
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText: label,
+          labelText: label ?? l.dateLabel,
           prefixIcon: const Icon(Icons.calendar_today_outlined),
         ),
-        child: Text('${Dates.display(value)}  ·  ${Dates.friendly(value)}'),
+        child: Text(
+          '${Dates.display(value, l)}  ·  ${Dates.friendly(value, l)}',
+        ),
       ),
     );
   }
@@ -75,7 +84,12 @@ class PickerField extends StatelessWidget {
         ),
         child: value == null
             ? null
-            : Text(value!, style: TextStyle(color: scheme.onSurface), maxLines: 1, overflow: TextOverflow.ellipsis),
+            : Text(
+                value!,
+                style: TextStyle(color: scheme.onSurface),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
       ),
     );
   }
@@ -83,18 +97,27 @@ class PickerField extends StatelessWidget {
 
 /// Full-screen product search. Returns the chosen [Product] (with stock).
 class ProductPickerScreen extends StatefulWidget {
-  const ProductPickerScreen({super.key, this.title = 'Choose product', this.excludeIds = const {}});
+  const ProductPickerScreen({
+    super.key,
+    this.title,
+    this.excludeIds = const {},
+  });
 
-  final String title;
+  final String? title;
 
   /// Products already in the current bill, shown as "added".
   final Set<int> excludeIds;
 
-  static Future<Product?> open(BuildContext context, {String title = 'Choose product', Set<int> excludeIds = const {}}) =>
-      Navigator.push<Product>(
-        context,
-        MaterialPageRoute(builder: (_) => ProductPickerScreen(title: title, excludeIds: excludeIds)),
-      );
+  static Future<Product?> open(
+    BuildContext context, {
+    String? title,
+    Set<int> excludeIds = const {},
+  }) => Navigator.push<Product>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => ProductPickerScreen(title: title, excludeIds: excludeIds),
+    ),
+  );
 
   @override
   State<ProductPickerScreen> createState() => _ProductPickerScreenState();
@@ -108,7 +131,9 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
     final id = await Navigator.push<int>(
       context,
       MaterialPageRoute(
-        builder: (_) => ProductFormScreen(initialCode: _query.trim().isEmpty ? null : _query.trim()),
+        builder: (_) => ProductFormScreen(
+          initialCode: _query.trim().isEmpty ? null : _query.trim(),
+        ),
       ),
     );
     if (id == null || !mounted) return;
@@ -120,13 +145,16 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
   Widget build(BuildContext context) {
     final store = context.read<AppStore>();
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title ?? l.chooseProduct)),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: _AutofocusSearch(onChanged: (v) => setState(() => _query = v)),
+            child: _AutofocusSearch(
+              onChanged: (v) => setState(() => _query = v),
+            ),
           ),
           Expanded(
             child: Loader<List<Product>>(
@@ -138,25 +166,36 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
                   Card(
                     clipBehavior: Clip.antiAlias,
                     child: ListTile(
-                      leading: Icon(Icons.add_circle_outline, color: scheme.primary),
+                      leading: Icon(
+                        Icons.add_circle_outline,
+                        color: scheme.primary,
+                      ),
                       title: Text(
-                        _query.trim().isEmpty ? 'Add new product' : 'Add new product "${_query.trim()}"',
-                        style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
+                        _query.trim().isEmpty
+                            ? l.addNewProduct
+                            : l.addNewProductNamed(_query.trim()),
+                        style: TextStyle(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       onTap: _addNew,
                     ),
                   ),
                   const SizedBox(height: 8),
                   if (products.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 24),
-                      child: EmptyState(icon: Icons.search_off, title: 'No matching product'),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: EmptyState(
+                        icon: Icons.search_off,
+                        title: l.noMatchingProduct,
+                      ),
                     ),
                   for (final p in products) ...[
                     ProductTile(
                       product: p,
                       trailing: widget.excludeIds.contains(p.id)
-                          ? Tag('Added', color: scheme.tertiary)
+                          ? Tag(l.added, color: scheme.tertiary)
                           : null,
                       onTap: () => Navigator.pop(context, p),
                     ),
@@ -183,9 +222,9 @@ class _AutofocusSearch extends StatelessWidget {
       autofocus: true,
       textInputAction: TextInputAction.search,
       onChanged: onChanged,
-      decoration: const InputDecoration(
-        hintText: 'Search by code or name',
-        prefixIcon: Icon(Icons.search),
+      decoration: InputDecoration(
+        hintText: context.l10n.searchCodeOrName,
+        prefixIcon: const Icon(Icons.search),
       ),
     );
   }
@@ -217,7 +256,9 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
     final id = await Navigator.push<int>(
       context,
       MaterialPageRoute(
-        builder: (_) => SupplierFormScreen(initialName: _query.trim().isEmpty ? null : _query.trim()),
+        builder: (_) => SupplierFormScreen(
+          initialName: _query.trim().isEmpty ? null : _query.trim(),
+        ),
       ),
     );
     if (id == null || !mounted) return;
@@ -229,13 +270,16 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
   Widget build(BuildContext context) {
     final store = context.read<AppStore>();
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.75,
       minChildSize: 0.4,
       maxChildSize: 0.95,
       builder: (context, scroll) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
           children: [
             Padding(
@@ -243,13 +287,16 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Choose supplier', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    l.chooseSupplier,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 12),
                   TextField(
                     onChanged: (v) => setState(() => _query = v),
-                    decoration: const InputDecoration(
-                      hintText: 'Search supplier',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: l.searchSupplier,
+                      prefixIcon: const Icon(Icons.search),
                     ),
                   ),
                 ],
@@ -263,10 +310,18 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
                   controller: scroll,
                   children: [
                     ListTile(
-                      leading: Icon(Icons.add_circle_outline, color: scheme.primary),
+                      leading: Icon(
+                        Icons.add_circle_outline,
+                        color: scheme.primary,
+                      ),
                       title: Text(
-                        _query.trim().isEmpty ? 'Add new supplier' : 'Add new supplier "${_query.trim()}"',
-                        style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
+                        _query.trim().isEmpty
+                            ? l.addNewSupplier
+                            : l.addNewSupplierNamed(_query.trim()),
+                        style: TextStyle(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       onTap: _addNew,
                     ),
@@ -283,9 +338,9 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
                         onTap: () => Navigator.pop(context, s),
                       ),
                     if (suppliers.isEmpty && _query.isNotEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: Text('No matching supplier')),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(child: Text(l.noMatchingSupplier)),
                       ),
                   ],
                 ),
@@ -300,13 +355,23 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
 
 /// Chip that opens a menu of date ranges (today, 7 days, month, custom).
 class DateRangeChip extends StatelessWidget {
-  const DateRangeChip({super.key, required this.value, required this.onChanged});
+  const DateRangeChip({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   final DateRange value;
   final ValueChanged<DateRange> onChanged;
 
   Future<void> _open(BuildContext context) async {
-    final options = [DateRange.all, DateRange.today(), DateRange.last7Days(), DateRange.thisMonth()];
+    final l = context.l10n;
+    final options = [
+      DateRange.all,
+      DateRange.today(),
+      DateRange.last7Days(),
+      DateRange.thisMonth(),
+    ];
     final choice = await showModalBottomSheet<Object>(
       context: context,
       showDragHandle: true,
@@ -316,12 +381,12 @@ class DateRangeChip extends StatelessWidget {
           children: [
             for (final o in options)
               ListTile(
-                title: Text(o.label),
-                trailing: o.label == value.label ? const Icon(Icons.check) : null,
+                title: Text(o.label(l)),
+                trailing: o.sameAs(value) ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.pop(ctx, o),
               ),
             ListTile(
-              title: const Text('Custom range…'),
+              title: Text(l.rangeCustom),
               trailing: const Icon(Icons.date_range_outlined),
               onTap: () => Navigator.pop(ctx, 'custom'),
             ),
@@ -341,7 +406,7 @@ class DateRangeChip extends StatelessWidget {
       if (picked != null) {
         final from = Dates.toStore(picked.start);
         final to = Dates.toStore(picked.end);
-        onChanged(DateRange(from, to, '${Dates.friendly(from)} – ${Dates.friendly(to)}'));
+        onChanged(DateRange(from, to));
       }
     }
   }
@@ -350,7 +415,7 @@ class DateRangeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilterChip(
       avatar: const Icon(Icons.calendar_month_outlined, size: 18),
-      label: Text(value.label),
+      label: Text(value.label(context.l10n)),
       selected: value.from != null || value.to != null,
       showCheckmark: false,
       onSelected: (_) => _open(context),

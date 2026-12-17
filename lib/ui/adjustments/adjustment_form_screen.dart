@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/dates.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/save_bar.dart';
@@ -47,20 +48,27 @@ class _AdjustmentFormScreenState extends State<AdjustmentFormScreen> {
     setState(() => _showErrors = true);
     final valid = _form.currentState!.validate();
     if (!valid || _product == null || _reason == null) return;
-    final qty = Qty.parse(_qty.text, allowDecimal: _product!.unit.allowsDecimal)!;
+    final qty = Qty.parse(
+      _qty.text,
+      allowDecimal: _product!.unit.allowsDecimal,
+    )!;
     final store = context.read<AppStore>();
     setState(() => _saving = true);
     try {
-      await store.write(() => store.adjustments.create(Adjustment(
+      await store.write(
+        () => store.adjustments.create(
+          Adjustment(
             date: _date,
             productId: _product!.id!,
             qtyMilli: _remove ? -qty : qty,
             reason: _reason!,
             notes: _notes.text,
-          )));
+          ),
+        ),
+      );
       if (!mounted) return;
       Navigator.pop(context, true);
-      showMessage(context, 'Stock adjusted');
+      showMessage(context, context.l10n.stockAdjusted);
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -73,22 +81,23 @@ class _AdjustmentFormScreenState extends State<AdjustmentFormScreen> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final p = _product;
+    final l = context.l10n;
     return Scaffold(
       bottomNavigationBar: BottomActionBar(
-        label: 'Save adjustment',
+        label: l.saveAdjustment,
         onPressed: _saving ? null : _save,
       ),
-      appBar: AppBar(title: const Text('Adjust stock')),
+      appBar: AppBar(title: Text(l.adjustStock)),
       body: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             PickerField(
-              label: 'Product *',
+              label: l.productRequired,
               icon: Icons.inventory_2_outlined,
               value: p == null ? null : '${p.displayName} · ${p.code}',
-              errorText: _showErrors && p == null ? 'Please choose a product' : null,
+              errorText: _showErrors && p == null ? l.errChooseProduct : null,
               onTap: () async {
                 final chosen = await ProductPickerScreen.open(context);
                 if (chosen != null) setState(() => _product = chosen);
@@ -98,16 +107,28 @@ class _AdjustmentFormScreenState extends State<AdjustmentFormScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Text(
-                  'Current stock: ${Qty.format(p.stockMilli)} ${p.unit.short}',
-                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  l.currentStock(
+                    l.qtyWithUnit(Qty.format(p.stockMilli), p.unit),
+                  ),
+                  style: text.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             const SizedBox(height: 16),
             SegmentedButton<bool>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: true, icon: Icon(Icons.remove), label: Text('Remove stock')),
-                ButtonSegment(value: false, icon: Icon(Icons.add), label: Text('Add stock')),
+              segments: [
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.remove),
+                  label: Text(l.removeStock),
+                ),
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.add),
+                  label: Text(l.addStock),
+                ),
               ],
               selected: {_remove},
               onSelectionChanged: (s) => setState(() => _remove = s.first),
@@ -115,27 +136,40 @@ class _AdjustmentFormScreenState extends State<AdjustmentFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _qty,
-              keyboardType: TextInputType.numberWithOptions(decimal: p?.unit.allowsDecimal ?? false),
-              decoration: InputDecoration(labelText: 'Quantity *', suffixText: p?.unit.short),
+              keyboardType: TextInputType.numberWithOptions(
+                decimal: p?.unit.allowsDecimal ?? false,
+              ),
+              decoration: InputDecoration(
+                labelText: l.qtyRequired,
+                suffixText: p == null ? null : l.unitShort(p.unit),
+              ),
               validator: (v) {
-                final q = Qty.parse(v ?? '', allowDecimal: p?.unit.allowsDecimal ?? false);
-                if (q == null || q <= 0) return 'Enter a quantity';
+                final q = Qty.parse(
+                  v ?? '',
+                  allowDecimal: p?.unit.allowsDecimal ?? false,
+                );
+                if (q == null || q <= 0) return l.errEnterQty;
                 if (_remove && p != null && q > p.stockMilli) {
-                  return 'Only ${Qty.format(p.stockMilli)} ${p.unit.short} in stock';
+                  return l.onlyInStock(
+                    l.qtyWithUnit(Qty.format(p.stockMilli), p.unit),
+                  );
                 }
                 return null;
               },
             ),
             const SizedBox(height: 16),
-            DateField(value: _date, onChanged: (d) => setState(() => _date = d)),
-            const SectionLabel('Reason *'),
+            DateField(
+              value: _date,
+              onChanged: (d) => setState(() => _date = d),
+            ),
+            SectionLabel(l.reasonRequired),
             Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
                 for (final r in Adjustment.reasons)
                   ChoiceChip(
-                    label: Text(r),
+                    label: Text(l.adjustmentReason(r)),
                     selected: _reason == r,
                     onSelected: (_) => setState(() => _reason = r),
                   ),
@@ -144,7 +178,10 @@ class _AdjustmentFormScreenState extends State<AdjustmentFormScreen> {
             if (_showErrors && _reason == null)
               Padding(
                 padding: const EdgeInsets.only(top: 6, left: 4),
-                child: Text('Please choose a reason', style: text.bodySmall?.copyWith(color: scheme.error)),
+                child: Text(
+                  l.errChooseReason,
+                  style: text.bodySmall?.copyWith(color: scheme.error),
+                ),
               ),
             const SizedBox(height: 16),
             TextField(
@@ -152,7 +189,10 @@ class _AdjustmentFormScreenState extends State<AdjustmentFormScreen> {
               minLines: 1,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Notes', hintText: 'Optional'),
+              decoration: InputDecoration(
+                labelText: l.notes,
+                hintText: l.optional,
+              ),
             ),
           ],
         ),

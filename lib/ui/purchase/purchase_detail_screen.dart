@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
@@ -17,17 +18,18 @@ class PurchaseDetailScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, Purchase p) async {
     final store = context.read<AppStore>();
+    final l = context.l10n;
     final ok = await confirm(
       context,
-      title: 'Delete purchase?',
-      message: 'Stock added by this purchase will be removed again.',
+      title: l.deletePurchaseQ,
+      message: l.deletePurchaseMsg,
     );
     if (!ok || !context.mounted) return;
     try {
       await store.write(() => store.purchases.delete(p.id!));
       if (context.mounted) {
         Navigator.pop(context);
-        showMessage(context, 'Purchase deleted');
+        showMessage(context, l.purchaseDeleted);
       }
     } catch (e) {
       if (context.mounted) showError(context, e);
@@ -39,26 +41,35 @@ class PurchaseDetailScreen extends StatelessWidget {
     final store = context.read<AppStore>();
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Loader<Purchase?>(
       load: () => store.purchases.get(purchaseId),
       builder: (context, p) {
         if (p == null) {
-          return Scaffold(appBar: AppBar(), body: const EmptyState(icon: Icons.receipt_long_outlined, title: 'Purchase not found'));
+          return Scaffold(
+            appBar: AppBar(),
+            body: EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: l.errPurchaseNotFound,
+            ),
+          );
         }
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Purchase'),
+            title: Text(l.purchase),
             actions: [
               IconButton(
-                tooltip: 'Edit',
+                tooltip: l.edit,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => PurchaseFormScreen(purchase: p)),
+                  MaterialPageRoute(
+                    builder: (_) => PurchaseFormScreen(purchase: p),
+                  ),
                 ),
               ),
               IconButton(
-                tooltip: 'Delete',
+                tooltip: l.delete,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => _delete(context, p),
               ),
@@ -76,18 +87,32 @@ class PurchaseDetailScreen extends StatelessWidget {
                       Text(p.supplierName ?? '', style: text.headlineSmall),
                       const SizedBox(height: 4),
                       Text(
-                        [Dates.display(p.date), if (p.billNo != null) 'Bill ${p.billNo}'].join('  ·  '),
-                        style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                        [
+                          Dates.display(p.date, l),
+                          if (p.billNo != null) l.billNo(p.billNo!),
+                        ].join('  ·  '),
+                        style: text.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      Text('Total', style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
-                      Text(Money.format(p.totalPaise),
-                          style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        l.total,
+                        style: text.labelLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        Money.format(p.totalPaise),
+                        style: text.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-              SectionLabel('${p.lines.length} item${p.lines.length == 1 ? '' : 's'}'),
+              SectionLabel(l.itemCount(p.lines.length)),
               Card(
                 child: Column(
                   children: [
@@ -97,8 +122,13 @@ class PurchaseDetailScreen extends StatelessWidget {
                 ),
               ),
               if (p.notes != null) ...[
-                const SectionLabel('Notes'),
-                Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(p.notes!))),
+                SectionLabel(l.notes),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(p.notes!),
+                  ),
+                ),
               ],
             ],
           ),
@@ -119,16 +149,23 @@ class _LineRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final unit = line.productUnit ?? StockUnit.piece;
+    final l = context.l10n;
     final rate = line.priceBasis == PriceBasis.kg
-        ? '${Qty.format(line.weightMilli ?? 0)} kg × ${Money.format(line.ratePaise)}/kg'
-        : '${Money.format(line.ratePaise)} per ${unit.key}';
+        ? '${Qty.format(line.weightMilli ?? 0)} ${l.unitKg} × ${Money.format(line.ratePaise)}/${l.unitKg}'
+        : '${Money.format(line.ratePaise)} ${l.perUnit(unit)}';
     final perUnit = line.priceBasis == PriceBasis.kg && unit != StockUnit.kg
-        ? '  ·  ${Money.format(line.costPerUnitPaise)}/${unit.key}'
+        ? '  ·  ${Money.format(line.costPerUnitPaise)}/${l.unitOne(unit)}'
         : '';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        border: last ? null : Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5))),
+        border: last
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
       ),
       child: Row(
         children: [
@@ -139,10 +176,17 @@ class _LineRow extends StatelessWidget {
                 Text(line.productName ?? '', style: text.titleSmall),
                 const SizedBox(height: 2),
                 Text(
-                  '${line.productCode}  ·  ${Qty.format(line.qtyMilli)} ${unit.short}',
-                  style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  '${line.productCode}  ·  ${l.qtyWithUnit(Qty.format(line.qtyMilli), unit)}',
+                  style: text.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-                Text('$rate$perUnit', style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                Text(
+                  '$rate$perUnit',
+                  style: text.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),

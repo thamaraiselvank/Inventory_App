@@ -7,6 +7,7 @@ import '../../core/qty.dart';
 import '../../core/theme.dart';
 import '../../data/insights_repository.dart';
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../adjustments/adjustment_form_screen.dart';
 import '../purchase/purchase_detail_screen.dart';
@@ -32,11 +33,11 @@ class ProductDetailScreen extends StatelessWidget {
   final int productId;
 
   Future<_ProductData> _load(AppStore store) async => (
-        product: await store.products.get(productId),
-        stats: await store.insights.stats(productId),
-        history: await store.insights.history(productId),
-        prices: await store.insights.priceTrend(productId),
-      );
+    product: await store.products.get(productId),
+    stats: await store.insights.stats(productId),
+    history: await store.insights.history(productId),
+    prices: await store.insights.priceTrend(productId),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,10 @@ class ProductDetailScreen extends StatelessWidget {
         if (data.product == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const EmptyState(icon: Icons.inventory_2_outlined, title: 'Product not found'),
+            body: EmptyState(
+              icon: Icons.inventory_2_outlined,
+              title: context.l10n.productNotFound,
+            ),
           );
         }
         return _ProductDetailView(data: data);
@@ -65,30 +69,39 @@ class _ProductDetailView extends StatelessWidget {
 
   Future<void> _onMenu(BuildContext context, String action) async {
     final store = context.read<AppStore>();
+    final l = context.l10n;
     try {
       switch (action) {
         case 'adjust':
           await Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => AdjustmentFormScreen(product: product)),
+            MaterialPageRoute(
+              builder: (_) => AdjustmentFormScreen(product: product),
+            ),
           );
         case 'inactive':
           await store.write(() => store.products.setActive(product.id!, false));
-          if (context.mounted) showMessage(context, '${product.name} marked inactive');
+          if (context.mounted) {
+            showMessage(context, l.markedInactive(product.name));
+          }
         case 'active':
           await store.write(() => store.products.setActive(product.id!, true));
-          if (context.mounted) showMessage(context, '${product.name} is active again');
+          if (context.mounted) {
+            showMessage(context, l.activeAgain(product.name));
+          }
         case 'delete':
           final ok = await confirm(
             context,
-            title: 'Delete product?',
-            message: '${product.displayName} (${product.code}) will be removed.',
+            title: l.deleteProductQ,
+            message: l.willBeRemoved(
+              '${product.displayName} (${product.code})',
+            ),
           );
           if (!ok) return;
           await store.write(() => store.products.delete(product.id!));
           if (context.mounted) {
             Navigator.pop(context);
-            showMessage(context, 'Product deleted');
+            showMessage(context, l.productDeleted);
           }
       }
     } catch (e) {
@@ -104,12 +117,14 @@ class _ProductDetailView extends StatelessWidget {
     final s = data.stats;
     final unit = p.unit;
     final avgCost = s.avgCostPaise;
+    final l = context.l10n;
+    final per = l.unitOne(unit);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Product'),
+        title: Text(l.product),
         actions: [
           IconButton(
-            tooltip: 'Edit',
+            tooltip: l.edit,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => Navigator.push(
               context,
@@ -119,12 +134,12 @@ class _ProductDetailView extends StatelessWidget {
           PopupMenuButton<String>(
             onSelected: (a) => _onMenu(context, a),
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'adjust', child: Text('Adjust stock')),
+              PopupMenuItem(value: 'adjust', child: Text(l.adjustStock)),
               if (p.active)
-                const PopupMenuItem(value: 'inactive', child: Text('Mark inactive'))
+                PopupMenuItem(value: 'inactive', child: Text(l.markInactive))
               else
-                const PopupMenuItem(value: 'active', child: Text('Mark active')),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                PopupMenuItem(value: 'active', child: Text(l.markActive)),
+              PopupMenuItem(value: 'delete', child: Text(l.delete)),
             ],
           ),
         ],
@@ -142,14 +157,19 @@ class _ProductDetailView extends StatelessWidget {
                     spacing: 8,
                     children: [
                       Tag(p.code, color: scheme.primary),
-                      if (!p.active) Tag('Inactive', color: scheme.outline),
+                      if (!p.active) Tag(l.inactive, color: scheme.outline),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Text(p.displayName, style: text.headlineSmall),
                   if (p.category != null) ...[
                     const SizedBox(height: 2),
-                    Text(p.category!, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                    Text(
+                      p.category!,
+                      style: text.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 20),
                   Row(
@@ -159,18 +179,36 @@ class _ProductDetailView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('In stock', style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+                            Text(
+                              l.inStock,
+                              style: text.labelLarge?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
                             StockBadge(product: p, large: true),
                           ],
                         ),
                       ),
                       if (avgCost != null && p.stockMilli > 0)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text('Stock value', style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
-                            Text(Money.format(Money.times(avgCost, p.stockMilli)), style: text.titleLarge),
-                          ],
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                l.stockValue,
+                                style: text.labelLarge?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.end,
+                              ),
+                              Text(
+                                Money.format(
+                                  Money.times(avgCost, p.stockMilli),
+                                ),
+                                style: text.titleLarge,
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                   ),
@@ -178,53 +216,70 @@ class _ProductDetailView extends StatelessWidget {
               ),
             ),
           ),
-          const SectionLabel('Buying & selling'),
+          SectionLabel(l.buyingSelling),
           Card(
             child: Column(
               children: [
                 _InfoRow(
-                  label: 'Average cost',
-                  value: avgCost == null ? 'Not bought yet' : '${Money.format(avgCost)} / ${unit.key}',
+                  label: l.averageCost,
+                  value: avgCost == null
+                      ? l.notBoughtYet
+                      : '${Money.format(avgCost)} / $per',
                 ),
                 if (s.lastPurchaseDate != null)
                   _InfoRow(
-                    label: 'Last bought',
-                    value: '${Money.format(s.lastPurchaseCostPaise!)} / ${unit.key}',
-                    detail: '${s.lastPurchaseSupplier} · ${Dates.friendly(s.lastPurchaseDate!)}',
+                    label: l.lastBought,
+                    value: '${Money.format(s.lastPurchaseCostPaise!)} / $per',
+                    detail:
+                        '${s.lastPurchaseSupplier} · ${Dates.friendly(s.lastPurchaseDate!, l)}',
                   ),
                 _InfoRow(
-                  label: 'Selling price',
-                  value: p.sellingPricePaise == null ? 'Not set' : '${Money.format(p.sellingPricePaise!)} / ${unit.key}',
-                  detail: (p.sellingPricePaise != null && avgCost != null && avgCost > 0)
-                      ? 'Margin ${Money.format(p.sellingPricePaise! - avgCost)} per ${unit.key}'
+                  label: l.sellingPrice,
+                  value: p.sellingPricePaise == null
+                      ? l.notSet
+                      : '${Money.format(p.sellingPricePaise!)} / $per',
+                  detail:
+                      (p.sellingPricePaise != null &&
+                          avgCost != null &&
+                          avgCost > 0)
+                      ? l.marginPer(
+                          Money.format(p.sellingPricePaise! - avgCost),
+                          l.perUnit(unit),
+                        )
                       : null,
                 ),
                 _InfoRow(
-                  label: 'Total bought',
-                  value: '${Qty.format(s.purchasedMilli)} ${unit.short}',
-                  detail: s.purchasedMilli == 0 ? null : Money.format(s.purchasedPaise),
+                  label: l.totalBought,
+                  value: l.qtyWithUnit(Qty.format(s.purchasedMilli), unit),
+                  detail: s.purchasedMilli == 0
+                      ? null
+                      : Money.format(s.purchasedPaise),
                 ),
                 _InfoRow(
-                  label: 'Total sold',
-                  value: '${Qty.format(s.soldMilli)} ${unit.short}',
+                  label: l.totalSold,
+                  value: l.qtyWithUnit(Qty.format(s.soldMilli), unit),
                   detail: s.soldMilli == 0
                       ? null
-                      : '${Money.format(s.soldPaise)} · last sale: ${Dates.friendly(s.lastSaleDate!)}',
+                      : '${Money.format(s.soldPaise)} · ${l.lastSale(Dates.friendly(s.lastSaleDate!, l))}',
                 ),
                 _InfoRow(
-                  label: 'Opening stock',
-                  value: '${Qty.format(p.openingMilli)} ${unit.short}',
+                  label: l.openingStock,
+                  value: l.qtyWithUnit(Qty.format(p.openingMilli), unit),
                 ),
                 _InfoRow(
-                  label: 'Low stock alert',
-                  value: p.lowStockMilli == null ? 'Not set' : 'At ${Qty.format(p.lowStockMilli!)} ${unit.short}',
+                  label: l.lowStockAlert,
+                  value: p.lowStockMilli == null
+                      ? l.notSet
+                      : l.atQty(
+                          l.qtyWithUnit(Qty.format(p.lowStockMilli!), unit),
+                        ),
                   last: true,
                 ),
               ],
             ),
           ),
           if (data.prices.length >= 2) ...[
-            const SectionLabel('Purchase price trend'),
+            SectionLabel(l.purchasePriceTrend),
             Card(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -233,23 +288,26 @@ class _ProductDetailView extends StatelessWidget {
                   points: [
                     for (final pt in data.prices)
                       ChartPoint(
-                        label: Dates.friendly(pt.date),
+                        label: Dates.friendly(pt.date, l),
                         value: pt.costPerUnitPaise,
-                        tooltip: '${Dates.display(pt.date)} · ${Money.format(pt.costPerUnitPaise)}/${unit.key} · ${pt.supplier}',
+                        tooltip:
+                            '${Dates.display(pt.date, l)} · ${Money.format(pt.costPerUnitPaise)}/$per · ${pt.supplier}',
                       ),
                   ],
                 ),
               ),
             ),
           ],
-          SectionLabel('History (${data.history.length})'),
+          SectionLabel(l.historyCount(data.history.length)),
           if (data.history.isEmpty)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'No purchases or sales yet. They will be listed here with dates.',
-                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  l.noHistoryYet,
+                  style: text.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -277,7 +335,12 @@ class _ProductDetailView extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value, this.detail, this.last = false});
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.detail,
+    this.last = false,
+  });
 
   final String label;
   final String value;
@@ -291,11 +354,22 @@ class _InfoRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        border: last ? null : Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5))),
+        border: last
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
       ),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
+          Expanded(
+            child: Text(
+              label,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
           Expanded(
             flex: 2,
             child: Column(
@@ -305,7 +379,9 @@ class _InfoRow extends StatelessWidget {
                 if (detail != null)
                   Text(
                     detail!,
-                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    style: text.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                     textAlign: TextAlign.end,
                   ),
               ],
@@ -319,7 +395,11 @@ class _InfoRow extends StatelessWidget {
 
 /// One purchase, sale or adjustment, with the stock after it.
 class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({required this.entry, required this.unit, required this.last});
+  const _HistoryRow({
+    required this.entry,
+    required this.unit,
+    required this.last,
+  });
 
   final HistoryEntry entry;
   final StockUnit unit;
@@ -330,20 +410,26 @@ class _HistoryRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final e = entry;
+    final l = context.l10n;
+    final per = l.unitOne(unit);
     final (IconData icon, String title, String detail) = switch (e.kind) {
       HistoryKind.purchase => (
-          Icons.add_shopping_cart,
-          'Bought from ${e.party}',
-          e.priceBasis == PriceBasis.kg
-              ? '${Qty.format(e.weightMilli ?? 0)} kg × ${Money.format(e.ratePaise!)}/kg = ${Money.format(e.totalPaise!)}'
-              : '${Money.format(e.ratePaise!)}/${unit.key} · ${Money.format(e.totalPaise!)}',
-        ),
+        Icons.add_shopping_cart,
+        l.boughtFrom(e.party ?? ''),
+        e.priceBasis == PriceBasis.kg
+            ? '${Qty.format(e.weightMilli ?? 0)} ${l.unitKg} × ${Money.format(e.ratePaise!)}/${l.unitKg} = ${Money.format(e.totalPaise!)}'
+            : '${Money.format(e.ratePaise!)}/$per · ${Money.format(e.totalPaise!)}',
+      ),
       HistoryKind.sale => (
-          Icons.point_of_sale,
-          e.party == null ? 'Sold' : 'Sold to ${e.party}',
-          '${Money.format(e.ratePaise!)}/${unit.key} · ${Money.format(e.totalPaise!)}',
-        ),
-      HistoryKind.adjustment => (Icons.tune, 'Adjusted: ${e.reason}', ''),
+        Icons.point_of_sale,
+        e.party == null ? l.sold : l.soldTo(e.party!),
+        '${Money.format(e.ratePaise!)}/$per · ${Money.format(e.totalPaise!)}',
+      ),
+      HistoryKind.adjustment => (
+        Icons.tune,
+        l.adjustedReason(l.adjustmentReason(e.reason ?? '')),
+        '',
+      ),
     };
     final qtyColor = e.qtyMilli < 0 ? StockColors.out(scheme) : scheme.primary;
     final Widget? target = switch (e.kind) {
@@ -354,11 +440,20 @@ class _HistoryRow extends StatelessWidget {
     return InkWell(
       onTap: target == null
           ? null
-          : () => Navigator.push(context, MaterialPageRoute(builder: (_) => target)),
+          : () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => target),
+            ),
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(
-          border: last ? null : Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5))),
+          border: last
+              ? null
+              : Border(
+                  bottom: BorderSide(
+                    color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
         ),
         child: Row(
           children: [
@@ -373,10 +468,20 @@ class _HistoryRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
                   Text(
-                    [Dates.friendly(e.date), if (detail.isNotEmpty) detail].join(' · '),
-                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    title,
+                    style: text.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    [
+                      Dates.friendly(e.date, l),
+                      if (detail.isNotEmpty) detail,
+                    ].join(' · '),
+                    style: text.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -387,11 +492,16 @@ class _HistoryRow extends StatelessWidget {
               children: [
                 Text(
                   '${e.qtyMilli > 0 ? '+' : ''}${Qty.format(e.qtyMilli)}',
-                  style: text.titleMedium?.copyWith(color: qtyColor, fontWeight: FontWeight.w700),
+                  style: text.titleMedium?.copyWith(
+                    color: qtyColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(
-                  'Stock ${Qty.format(e.balanceMilli)}',
-                  style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                  l.stockAfter(Qty.format(e.balanceMilli)),
+                  style: text.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -423,10 +533,15 @@ class _OpeningRow extends StatelessWidget {
             child: const Icon(Icons.flag_outlined, size: 18),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text('Opening stock', style: text.titleSmall)),
+          Expanded(
+            child: Text(context.l10n.openingStock, style: text.titleSmall),
+          ),
           Text(
-            '${Qty.format(openingMilli)} ${unit.short}',
-            style: text.titleMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700),
+            context.l10n.qtyWithUnit(Qty.format(openingMilli), unit),
+            style: text.titleMedium?.copyWith(
+              color: scheme.primary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

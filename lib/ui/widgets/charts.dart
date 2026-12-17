@@ -2,9 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
+
 /// One value on a chart, with its axis label and tooltip text.
 class ChartPoint {
-  const ChartPoint({required this.label, required this.value, required this.tooltip});
+  const ChartPoint({
+    required this.label,
+    required this.value,
+    required this.tooltip,
+  });
 
   /// Short x-axis label, e.g. "12 Dec".
   final String label;
@@ -62,7 +68,8 @@ class _SimpleBarChartState extends State<SimpleBarChart> {
             final i = layout.indexAt(d.localPosition.dx);
             _selected = (i == _selected) ? null : i;
           }),
-          onHorizontalDragUpdate: (d) => setState(() => _selected = layout.indexAt(d.localPosition.dx)),
+          onHorizontalDragUpdate: (d) =>
+              setState(() => _selected = layout.indexAt(d.localPosition.dx)),
           child: CustomPaint(
             size: size,
             painter: _BarPainter(
@@ -73,7 +80,9 @@ class _SimpleBarChartState extends State<SimpleBarChart> {
               dimColor: scheme.primary.withValues(alpha: 0.45),
               gridColor: scheme.outlineVariant.withValues(alpha: 0.6),
               baselineColor: scheme.outline,
-              labelStyle: text.labelSmall!.copyWith(color: scheme.onSurfaceVariant),
+              labelStyle: text.labelSmall!.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
               formatValue: widget.formatValue,
             ),
           ),
@@ -115,8 +124,10 @@ class _SimpleLineChartState extends State<SimpleLineChart> {
         final layout = _LineLayout(pts, size);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => setState(() => _selected = layout.nearest(d.localPosition.dx)),
-          onHorizontalDragUpdate: (d) => setState(() => _selected = layout.nearest(d.localPosition.dx)),
+          onTapDown: (d) =>
+              setState(() => _selected = layout.nearest(d.localPosition.dx)),
+          onHorizontalDragUpdate: (d) =>
+              setState(() => _selected = layout.nearest(d.localPosition.dx)),
           child: CustomPaint(
             size: size,
             painter: _LinePainter(
@@ -127,7 +138,9 @@ class _SimpleLineChartState extends State<SimpleLineChart> {
               surface: Theme.of(context).cardTheme.color ?? scheme.surface,
               gridColor: scheme.outlineVariant.withValues(alpha: 0.6),
               crosshairColor: scheme.outline,
-              labelStyle: text.labelSmall!.copyWith(color: scheme.onSurfaceVariant),
+              labelStyle: text.labelSmall!.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
               formatValue: widget.formatValue,
             ),
           ),
@@ -139,7 +152,11 @@ class _SimpleLineChartState extends State<SimpleLineChart> {
 
 /// Tooltip line above a fixed-height plot area.
 class _ChartFrame extends StatelessWidget {
-  const _ChartFrame({required this.height, required this.tooltip, required this.builder});
+  const _ChartFrame({
+    required this.height,
+    required this.tooltip,
+    required this.builder,
+  });
 
   final double height;
   final String? tooltip;
@@ -155,7 +172,9 @@ class _ChartFrame extends StatelessWidget {
         SizedBox(
           height: 22,
           child: Text(
-            tooltip ?? 'Tap the chart to see values',
+            tooltip ?? context.l10n.tapChartHint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: tooltip == null
                 ? text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)
                 : text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -165,7 +184,9 @@ class _ChartFrame extends StatelessWidget {
         SizedBox(
           height: height,
           width: double.infinity,
-          child: LayoutBuilder(builder: (context, c) => builder(Size(c.maxWidth, c.maxHeight))),
+          child: LayoutBuilder(
+            builder: (context, c) => builder(Size(c.maxWidth, c.maxHeight)),
+          ),
         ),
       ],
     );
@@ -207,11 +228,23 @@ void _drawGrid(
     final v = minValue + (maxValue - minValue) * i ~/ 2;
     final y = _top + plotH - plotH * i / 2;
     canvas.drawLine(Offset(_leftAxis, y), Offset(size.width, y), grid);
-    _text(canvas, format(v), Offset(_leftAxis - 6, y), labelStyle, align: TextAlign.right);
+    _text(
+      canvas,
+      format(v),
+      Offset(_leftAxis - 6, y),
+      labelStyle,
+      align: TextAlign.right,
+    );
   }
 }
 
-void _text(Canvas canvas, String s, Offset anchor, TextStyle style, {TextAlign align = TextAlign.center}) {
+void _text(
+  Canvas canvas,
+  String s,
+  Offset anchor,
+  TextStyle style, {
+  TextAlign align = TextAlign.center,
+}) {
   final tp = TextPainter(
     text: TextSpan(text: s, style: style),
     textDirection: TextDirection.ltr,
@@ -290,10 +323,19 @@ class _BarPainter extends CustomPainter {
       if (v <= 0) continue;
       final h = math.max(2.0, plotH * v / maxV);
       final cx = layout.centerX(i);
-      final rect = Rect.fromLTWH(cx - layout.barW / 2, baseY - h, layout.barW, h);
+      final rect = Rect.fromLTWH(
+        cx - layout.barW / 2,
+        baseY - h,
+        layout.barW,
+        h,
+      );
       final r = Radius.circular(math.min(4, layout.barW / 2));
-      final paint = Paint()..color = (selected == null || selected == i) ? barColor : dimColor;
-      canvas.drawRRect(RRect.fromRectAndCorners(rect, topLeft: r, topRight: r), paint);
+      final paint = Paint()
+        ..color = (selected == null || selected == i) ? barColor : dimColor;
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(rect, topLeft: r, topRight: r),
+        paint,
+      );
     }
 
     canvas.drawLine(
@@ -303,15 +345,28 @@ class _BarPainter extends CustomPainter {
         ..color = baselineColor
         ..strokeWidth = 1,
     );
-    _text(canvas, formatValue(0), Offset(_leftAxis - 6, baseY), labelStyle, align: TextAlign.right);
+    _text(
+      canvas,
+      formatValue(0),
+      Offset(_leftAxis - 6, baseY),
+      labelStyle,
+      align: TextAlign.right,
+    );
     for (final i in _labelIndexes(points.length, layout.plotW)) {
-      _text(canvas, points[i].label, Offset(layout.centerX(i), baseY + _bottomAxis / 2 + 2), labelStyle);
+      _text(
+        canvas,
+        points[i].label,
+        Offset(layout.centerX(i), baseY + _bottomAxis / 2 + 2),
+        labelStyle,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      old.points != points || old.selected != selected || old.barColor != barColor;
+      old.points != points ||
+      old.selected != selected ||
+      old.barColor != barColor;
 }
 
 class _LineLayout {
@@ -333,7 +388,9 @@ class _LineLayout {
   double get plotW => size.width - _leftAxis - 12;
   double get plotH => size.height - _bottomAxis - _top;
 
-  double x(int i) => points.length == 1 ? _leftAxis + plotW / 2 : _leftAxis + plotW * i / (points.length - 1);
+  double x(int i) => points.length == 1
+      ? _leftAxis + plotW / 2
+      : _leftAxis + plotW * i / (points.length - 1);
 
   double y(int v) => _top + plotH - plotH * (v - minV) / (maxV - minV);
 
@@ -373,9 +430,23 @@ class _LinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final l = layout;
-    _drawGrid(canvas, size, l.maxV, gridColor, labelStyle, formatValue, minValue: l.minV);
+    _drawGrid(
+      canvas,
+      size,
+      l.maxV,
+      gridColor,
+      labelStyle,
+      formatValue,
+      minValue: l.minV,
+    );
     final baseY = _top + l.plotH;
-    _text(canvas, formatValue(l.minV), Offset(_leftAxis - 6, baseY), labelStyle, align: TextAlign.right);
+    _text(
+      canvas,
+      formatValue(l.minV),
+      Offset(_leftAxis - 6, baseY),
+      labelStyle,
+      align: TextAlign.right,
+    );
 
     if (selected != null) {
       canvas.drawLine(
@@ -411,11 +482,18 @@ class _LinePainter extends CustomPainter {
     }
 
     for (final i in _labelIndexes(points.length, l.plotW)) {
-      _text(canvas, points[i].label, Offset(l.x(i), baseY + _bottomAxis / 2 + 2), labelStyle);
+      _text(
+        canvas,
+        points[i].label,
+        Offset(l.x(i), baseY + _bottomAxis / 2 + 2),
+        labelStyle,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_LinePainter old) =>
-      old.points != points || old.selected != selected || old.lineColor != lineColor;
+      old.points != points ||
+      old.selected != selected ||
+      old.lineColor != lineColor;
 }

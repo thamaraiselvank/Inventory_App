@@ -15,7 +15,7 @@ class ShopRepository {
 
   Future<void> save(Shop shop) async {
     if (shop.name.trim().isEmpty) {
-      throw const AppException('Please enter the shop name.');
+      throw AppException((t) => t.errEnterShopName);
     }
     final now = DateTime.now().toIso8601String();
     final existing = await get();
@@ -27,7 +27,10 @@ class ShopRepository {
         'updated_at': now,
       });
     } else {
-      await _db.update('shop', {...shop.toRow(), 'updated_at': now}, where: 'id = 1');
+      await _db.update('shop', {
+        ...shop.toRow(),
+        'updated_at': now,
+      }, where: 'id = 1');
     }
   }
 }

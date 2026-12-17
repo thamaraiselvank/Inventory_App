@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
 import '../adjustments/adjustments_screen.dart';
 import '../setup/shop_form_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../widgets/common.dart';
+import 'language_picker.dart';
 
 /// "More" tab: settings and secondary screens.
 class MoreScreen extends StatelessWidget {
@@ -14,18 +16,19 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<AppStore>();
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('More')),
+      appBar: AppBar(title: Text(l.tabMore)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          const SectionLabel('Shop'),
+          SectionLabel(l.shop),
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(Icons.storefront_outlined),
-              title: Text(store.shop?.name ?? 'Shop'),
-              subtitle: const Text('Shop details'),
+              title: Text(store.shop?.name ?? l.shop),
+              subtitle: Text(l.shopDetails),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(
                 context,
@@ -33,15 +36,15 @@ class MoreScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SectionLabel('Manage'),
+          SectionLabel(l.manage),
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.local_shipping_outlined),
-                  title: const Text('Suppliers'),
-                  subtitle: const Text('People and shops you buy from'),
+                  title: Text(l.suppliers),
+                  subtitle: Text(l.suppliersHint),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
@@ -51,45 +54,67 @@ class MoreScreen extends StatelessWidget {
                 const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.tune),
-                  title: const Text('Stock adjustments'),
-                  subtitle: const Text('Damaged, lost, returned or recounted'),
+                  title: Text(l.stockAdjustments),
+                  subtitle: Text(l.adjustmentsHint),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const AdjustmentsScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const AdjustmentsScreen(),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SectionLabel('Appearance'),
+          SectionLabel(l.language),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Theme'),
+                  Text(
+                    l.languageHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  const SizedBox(
+                    width: double.infinity,
+                    child: LanguagePicker(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SectionLabel(l.appearance),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.theme),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
                       showSelectedIcon: false,
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto_outlined),
-                          label: Text('System'),
+                          icon: const Icon(Icons.brightness_auto_outlined),
+                          label: Text(l.themeSystem),
                         ),
                         ButtonSegment(
                           value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode_outlined),
-                          label: Text('Light'),
+                          icon: const Icon(Icons.light_mode_outlined),
+                          label: Text(l.themeLight),
                         ),
                         ButtonSegment(
                           value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode_outlined),
-                          label: Text('Dark'),
+                          icon: const Icon(Icons.dark_mode_outlined),
+                          label: Text(l.themeDark),
                         ),
                       ],
                       selected: {store.themeMode},
