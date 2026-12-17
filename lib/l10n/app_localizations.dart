@@ -2305,6 +2305,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Print or send bill'**
   String get printOrSendBill;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @appLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLock;
+
+  /// No description provided for @appLockOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On: a PIN is needed to open the app'**
+  String get appLockOnHint;
+
+  /// No description provided for @appLockOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: anyone with this phone can open the app'**
+  String get appLockOffHint;
+
+  /// No description provided for @lockWithPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the app with a PIN'**
+  String get lockWithPin;
+
+  /// No description provided for @lockWithPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app asks for the PIN when it opens, and again after it has been in the background for a minute.'**
+  String get lockWithPinHint;
+
+  /// No description provided for @changePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get changePin;
+
+  /// No description provided for @unlockWithFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get unlockWithFingerprint;
+
+  /// No description provided for @fingerprintHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the fingerprints saved on this phone.'**
+  String get fingerprintHint;
+
+  /// No description provided for @fingerprintNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint is not set up on this phone.'**
+  String get fingerprintNotSetUp;
+
+  /// No description provided for @forgotPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your PIN? Tap \"Forgot PIN\" on the lock screen and open the app with this phone\'s own screen lock.'**
+  String get forgotPinHint;
+
+  /// No description provided for @forgotPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN'**
+  String get forgotPin;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get enterPin;
+
+  /// No description provided for @enterCurrentPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get enterCurrentPin;
+
+  /// No description provided for @chooseNewPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a 4-digit PIN'**
+  String get chooseNewPin;
+
+  /// No description provided for @confirmNewPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the same PIN again'**
+  String get confirmNewPin;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs did not match. Try again.'**
+  String get pinMismatch;
+
+  /// No description provided for @wrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Try again.'**
+  String get wrongPin;
+
+  /// No description provided for @tooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Wait {seconds} seconds.'**
+  String tooManyTries(Object seconds);
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the app'**
+  String get unlockReason;
+
+  /// No description provided for @appLockTurnedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on'**
+  String get appLockTurnedOn;
+
+  /// No description provided for @appLockTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off'**
+  String get appLockTurnedOff;
+
+  /// No description provided for @pinChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN changed'**
+  String get pinChanged;
+
+  /// No description provided for @useFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint'**
+  String get useFingerprint;
+
+  /// No description provided for @eraseDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get eraseDigit;
+
+  /// No description provided for @phoneLockNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no screen lock set up, so the PIN cannot be skipped.'**
+  String get phoneLockNotSetUp;
 }
 
 class _AppLocalizationsDelegate

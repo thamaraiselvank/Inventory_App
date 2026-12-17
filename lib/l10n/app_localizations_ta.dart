@@ -1291,4 +1291,89 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get printOrSendBill => 'பில் அச்சிடு அல்லது அனுப்பு';
+
+  @override
+  String get security => 'பாதுகாப்பு';
+
+  @override
+  String get appLock => 'செயலி பூட்டு';
+
+  @override
+  String get appLockOnHint => 'இயக்கத்தில்: செயலியைத் திறக்க PIN தேவை';
+
+  @override
+  String get appLockOffHint =>
+      'நிறுத்தத்தில்: இந்த போன் உள்ள யாரும் செயலியைத் திறக்கலாம்';
+
+  @override
+  String get lockWithPin => 'PIN மூலம் செயலியைப் பூட்டு';
+
+  @override
+  String get lockWithPinHint =>
+      'செயலியைத் திறக்கும்போதும், ஒரு நிமிடம் பின்னணியில் இருந்த பிறகும் PIN கேட்கும்.';
+
+  @override
+  String get changePin => 'PIN-ஐ மாற்று';
+
+  @override
+  String get unlockWithFingerprint => 'கைரேகை மூலம் திற';
+
+  @override
+  String get fingerprintHint =>
+      'இந்த போனில் சேமித்த கைரேகைகளைப் பயன்படுத்தும்.';
+
+  @override
+  String get fingerprintNotSetUp => 'இந்த போனில் கைரேகை அமைக்கப்படவில்லை.';
+
+  @override
+  String get forgotPinHint =>
+      'PIN மறந்துவிட்டதா? பூட்டுத் திரையில் \"PIN மறந்துவிட்டது\" என்பதைத் தட்டி, இந்த போனின் திரைப் பூட்டு மூலம் செயலியைத் திறக்கலாம்.';
+
+  @override
+  String get forgotPin => 'PIN மறந்துவிட்டது';
+
+  @override
+  String get enterPin => 'PIN-ஐ உள்ளிடவும்';
+
+  @override
+  String get enterCurrentPin => 'தற்போதைய PIN-ஐ உள்ளிடவும்';
+
+  @override
+  String get chooseNewPin => '4 இலக்க PIN-ஐத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get confirmNewPin => 'அதே PIN-ஐ மீண்டும் உள்ளிடவும்';
+
+  @override
+  String get pinMismatch => 'PIN-கள் பொருந்தவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get wrongPin => 'தவறான PIN. மீண்டும் முயலவும்.';
+
+  @override
+  String tooManyTries(Object seconds) {
+    return 'பல முறை தவறு. $seconds விநாடிகள் காத்திருக்கவும்.';
+  }
+
+  @override
+  String get unlockReason => 'செயலியைத் திறக்கவும்';
+
+  @override
+  String get appLockTurnedOn => 'செயலி பூட்டு இயக்கப்பட்டது';
+
+  @override
+  String get appLockTurnedOff => 'செயலி பூட்டு நிறுத்தப்பட்டது';
+
+  @override
+  String get pinChanged => 'PIN மாற்றப்பட்டது';
+
+  @override
+  String get useFingerprint => 'கைரேகை பயன்படுத்து';
+
+  @override
+  String get eraseDigit => 'அழி';
+
+  @override
+  String get phoneLockNotSetUp =>
+      'இந்த போனில் திரைப் பூட்டு அமைக்கப்படவில்லை, எனவே PIN-ஐத் தவிர்க்க முடியாது.';
 }

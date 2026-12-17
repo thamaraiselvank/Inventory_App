@@ -1,5 +1,6 @@
 package com.inventoryapp.inventory_app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FragmentActivity is needed by local_auth for the fingerprint prompt.
+class MainActivity : FlutterFragmentActivity()

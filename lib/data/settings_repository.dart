@@ -16,4 +16,6 @@ class SettingsRepository {
         {'key': key, 'value': value},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+
+  Future<void> remove(String key) => _db.delete('settings', where: 'key = ?', whereArgs: [key]);
 }

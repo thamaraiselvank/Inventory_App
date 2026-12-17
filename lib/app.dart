@@ -5,6 +5,7 @@ import 'core/theme.dart';
 import 'l10n/l10n.dart';
 import 'state/app_store.dart';
 import 'ui/home_shell.dart';
+import 'ui/lock/lock_gate.dart';
 import 'ui/setup/shop_form_screen.dart';
 
 class InventoryApp extends StatelessWidget {
@@ -33,6 +34,7 @@ class InventoryApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: store.themeMode,
+      builder: (context, child) => LockGate(child: child!),
       home: home,
     );
   }

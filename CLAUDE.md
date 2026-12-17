@@ -126,9 +126,11 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
-**Status (2026-12-16):** Phases 0–5 done and pushed; test APK v0.5.0 handed to the user for feedback.
-Next: Phase 6 (pick items with the user). Bottom tabs: Stock · Purchase · Sale · Reports · More
-(Suppliers, Stock adjustments, Shop details, Theme). Products are added from the Stock tab.
+**Status (2026-12-17):** Phases 0–5 done. Phase 6 basics done (v0.6.0): Tamil/English app labels,
+backup & restore to a file, Excel/PDF report export, print/send sale bill, app lock (PIN + optional
+fingerprint). The user chose these; other Phase 6 items are not wanted yet. Bottom tabs: Stock ·
+Purchase · Sale · Reports · More (Suppliers, Backup, Stock adjustments, Shop details, App lock,
+Language, Theme). Products are added from the Stock tab.
 
 **How costs and profit are calculated (keep consistent everywhere):**
 - Average cost of a product = total purchase cost ÷ total quantity bought, over *all* purchases.
@@ -206,12 +208,15 @@ Next: Phase 6 (pick items with the user). Bottom tabs: Stock · Purchase · Sale
 **Decided (2026-12-16):**
 
 - **Platform:** Android mobile app, built with **Flutter (Dart)**. Flutter 3.50 / Dart 3.14 and Android Studio are installed on the dev machine.
-- **Storage:** on-device SQLite database. Fully offline; no server, no login.
+- **Storage:** on-device SQLite database. Fully offline; no server, no login. Optional app lock:
+  4-digit PIN (salted SHA-256 in `settings`, never in backups) and fingerprint via `local_auth`;
+  "Forgot PIN" falls back to the phone's own screen lock.
 - **Navigation:** bottom tabs: Stock · Purchase · Sale · Reports · More (Suppliers, Settings).
-- **Language:** **English only for now.** Users may still type Tamil text into any field via the phone
-  keyboard; the app must store, display and search Tamil (Unicode) text correctly.
-  No auto-translation and no offline translator for now. Keep all UI strings in one place
-  (Flutter localization / ARB files) so a Tamil UI can be added later without rewriting screens.
+- **Language:** app labels in **English or Tamil** (switch in More). Only labels change; names the
+  user types are stored and shown exactly as typed (no translation). All UI strings live in
+  `lib/l10n/app_en.arb` + `app_ta.arb` (keep keys in both; `flutter gen-l10n` regenerates the
+  committed `app_localizations*.dart`). Messages with several values take their arguments in
+  **alphabetical order of placeholder name**, not text order; `test/language_test.dart` checks each.
 - **Tests:** unit tests for stock calculation and business rules are mandatory. These are the parts
   that must never be wrong.
 
@@ -220,7 +225,7 @@ Next: Phase 6 (pick items with the user). Bottom tabs: Stock · Purchase · Sale
 ```sh
 flutter pub get                 # install packages
 flutter analyze                 # lint (must be clean)
-flutter test                    # unit tests (sqflite_common_ffi, in-memory DB)
+flutter test -j 1               # unit tests (sqflite_common_ffi, in-memory DB); -j 1 on this low-memory machine
 flutter run                     # run on connected phone / emulator
 flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
 ```
@@ -230,7 +235,11 @@ flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
 - `lib/core/` money (int paise), qty (int milli-units), dates ('yyyy-MM-dd'), theme
 - `lib/data/` `database.dart` (schema), `models.dart`, one repository per area
 - `lib/state/app_store.dart` ChangeNotifier holding repositories, theme, and a `revision` counter bumped on every write
-- `lib/ui/` screens per tab (`stock/`, `purchase/`, `sale/`, `more/`), shared widgets in `widgets/`
+- `lib/ui/` screens per tab (`stock/`, `purchase/`, `sale/`, `more/`), lock screen in `lock/`, shared widgets in `widgets/`
+- `lib/export/` Excel report, PDF report and sale bill. PDF pages are Flutter widgets rendered to images
+  (`page_render.dart`) because the `pdf` package cannot shape Tamil.
+- `lib/l10n/` ARB files and `l10n.dart` helpers (`context.l10n`, unit/reason labels)
+- Errors: `AppException((t) => t.errX(...))` holds a message builder; show it with `errorText(l, e)`.
 - Material comes from the `material_ui` package (`import 'package:material_ui/material_ui.dart'`), not `package:flutter/material.dart`.
 
 ### Git

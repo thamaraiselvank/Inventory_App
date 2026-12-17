@@ -1279,4 +1279,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printOrSendBill => 'Print or send bill';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockOnHint => 'On: a PIN is needed to open the app';
+
+  @override
+  String get appLockOffHint => 'Off: anyone with this phone can open the app';
+
+  @override
+  String get lockWithPin => 'Lock the app with a PIN';
+
+  @override
+  String get lockWithPinHint =>
+      'The app asks for the PIN when it opens, and again after it has been in the background for a minute.';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get unlockWithFingerprint => 'Unlock with fingerprint';
+
+  @override
+  String get fingerprintHint => 'Uses the fingerprints saved on this phone.';
+
+  @override
+  String get fingerprintNotSetUp => 'Fingerprint is not set up on this phone.';
+
+  @override
+  String get forgotPinHint =>
+      'Forgot your PIN? Tap \"Forgot PIN\" on the lock screen and open the app with this phone\'s own screen lock.';
+
+  @override
+  String get forgotPin => 'Forgot PIN';
+
+  @override
+  String get enterPin => 'Enter PIN';
+
+  @override
+  String get enterCurrentPin => 'Enter your current PIN';
+
+  @override
+  String get chooseNewPin => 'Choose a 4-digit PIN';
+
+  @override
+  String get confirmNewPin => 'Enter the same PIN again';
+
+  @override
+  String get pinMismatch => 'The PINs did not match. Try again.';
+
+  @override
+  String get wrongPin => 'Wrong PIN. Try again.';
+
+  @override
+  String tooManyTries(Object seconds) {
+    return 'Too many wrong tries. Wait $seconds seconds.';
+  }
+
+  @override
+  String get unlockReason => 'Unlock the app';
+
+  @override
+  String get appLockTurnedOn => 'App lock is on';
+
+  @override
+  String get appLockTurnedOff => 'App lock is off';
+
+  @override
+  String get pinChanged => 'PIN changed';
+
+  @override
+  String get useFingerprint => 'Use fingerprint';
+
+  @override
+  String get eraseDigit => 'Erase';
+
+  @override
+  String get phoneLockNotSetUp =>
+      'This phone has no screen lock set up, so the PIN cannot be skipped.';
 }

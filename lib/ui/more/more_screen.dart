@@ -7,6 +7,7 @@ import '../adjustments/adjustments_screen.dart';
 import '../setup/shop_form_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../widgets/common.dart';
+import 'app_lock_screen.dart';
 import 'backup_screen.dart';
 import 'language_picker.dart';
 
@@ -77,6 +78,20 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          SectionLabel(l.security),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(store.lockEnabled ? Icons.lock_outline : Icons.lock_open_outlined),
+              title: Text(l.appLock),
+              subtitle: Text(store.lockEnabled ? l.appLockOnHint : l.appLockOffHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AppLockScreen()),
+              ),
             ),
           ),
           SectionLabel(l.language),
