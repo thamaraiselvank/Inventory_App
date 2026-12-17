@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Shop Stock';
+  String get appTitle => 'Stockora';
 
   @override
   String get today => 'Today';
@@ -1078,7 +1078,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inStockLower => 'in stock';
 
   @override
-  String get errNotABackup => 'This file is not a Shop Stock backup.';
+  String get errNotABackup => 'This file is not a Stockora backup.';
 
   @override
   String get errBackupTooNew =>
@@ -1131,7 +1131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreBackupButton => 'Choose backup file';
 
   @override
-  String get chooseBackupFile => 'Choose a Shop Stock backup';
+  String get chooseBackupFile => 'Choose a Stockora backup';
 
   @override
   String get restoreQ => 'Restore this backup?';

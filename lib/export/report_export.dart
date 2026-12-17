@@ -56,10 +56,10 @@ class ReportExport {
     return range.kind == DateRangeKind.custom ? dates : '$label ($dates)';
   }
 
-  /// "ShopStock-report-2026-12-01-to-2026-12-17.xlsx".
+  /// "Stockora-report-2026-12-01-to-2026-12-17.xlsx".
   String fileName(String extension) {
     final from = range.from ?? 'start';
     final to = range.to ?? Dates.toStore(createdAt);
-    return 'ShopStock-report-$from-to-$to.$extension';
+    return 'Stockora-report-$from-to-$to.$extension';
   }
 }

@@ -1,4 +1,4 @@
-# Shop Stock — Inventory App
+# Stockora — Inventory App
 
 A simple offline Android inventory app for small shops (first use case: a vessel store).
 Add products with unique codes, record purchases from suppliers and sales, and stock updates automatically.

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop Stock'**
+  /// **'Stockora'**
   String get appTitle;
 
   /// No description provided for @today.
@@ -1943,7 +1943,7 @@ abstract class AppLocalizations {
   /// No description provided for @errNotABackup.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a Shop Stock backup.'**
+  /// **'This file is not a Stockora backup.'**
   String get errNotABackup;
 
   /// No description provided for @errBackupTooNew.
@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseBackupFile.
   ///
   /// In en, this message translates to:
-  /// **'Choose a Shop Stock backup'**
+  /// **'Choose a Stockora backup'**
   String get chooseBackupFile;
 
   /// No description provided for @restoreQ.

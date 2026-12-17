@@ -41,6 +41,7 @@ class BackupService {
 
   final Database _db;
 
+  // The app's old name; kept so backups from earlier versions still restore.
   static const String appId = 'shop-stock';
   static const int formatVersion = 1;
 

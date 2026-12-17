@@ -59,7 +59,7 @@ class PdfPages {
 
   /// A PDF with one full-page image per widget in [pages].
   static Future<Uint8List> build(List<Widget> pages, PdfPageFormat format, {required String title}) async {
-    final doc = pw.Document(title: title, creator: 'Shop Stock');
+    final doc = pw.Document(title: title, creator: 'Stockora');
     for (final page in pages) {
       final png = await renderPage(page, format);
       doc.addPage(pw.Page(

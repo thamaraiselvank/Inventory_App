@@ -94,10 +94,17 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
                   alignment: Alignment.centerRight,
                   child: LanguagePicker(compact: true),
                 ),
-                Icon(
-                  Icons.storefront_outlined,
-                  size: 56,
-                  color: scheme.primary,
+                Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset('assets/images/app_icon.png', width: 88, height: 88),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l.appTitle,
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
                 Text(

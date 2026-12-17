@@ -10,7 +10,7 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
-  String get appTitle => 'கடை இருப்பு';
+  String get appTitle => 'Stockora';
 
   @override
   String get today => 'இன்று';
@@ -1085,7 +1085,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get inStockLower => 'இருப்பில்';
 
   @override
-  String get errNotABackup => 'இது கடை இருப்பு காப்புப் பிரதி கோப்பு அல்ல.';
+  String get errNotABackup => 'இது Stockora காப்புப் பிரதி கோப்பு அல்ல.';
 
   @override
   String get errBackupTooNew =>
@@ -1139,7 +1139,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get restoreBackupButton => 'காப்புப் பிரதி கோப்பைத் தேர்வு செய்';
 
   @override
-  String get chooseBackupFile => 'கடை இருப்பு காப்புப் பிரதியைத் தேர்வு செய்';
+  String get chooseBackupFile => 'Stockora காப்புப் பிரதியைத் தேர்வு செய்';
 
   @override
   String get restoreQ => 'இந்தக் காப்புப் பிரதியை மீட்டெடுக்கவா?';

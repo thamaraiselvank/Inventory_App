@@ -127,7 +127,7 @@ class _BackupScreenState extends State<BackupScreen> {
 }
 
 /// Writes the backup JSON into [dir] and returns the file.
-Future<File> writeBackupFile(AppStore store, Directory dir, {String prefix = 'ShopStock-backup'}) async {
+Future<File> writeBackupFile(AppStore store, Directory dir, {String prefix = 'Stockora-backup'}) async {
   final stamp = DateTime.now();
   final name = '$prefix-${Dates.toStore(stamp)}-'
       '${stamp.hour.toString().padLeft(2, '0')}${stamp.minute.toString().padLeft(2, '0')}.json';

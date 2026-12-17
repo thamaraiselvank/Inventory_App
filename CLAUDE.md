@@ -2,6 +2,10 @@
 
 ## What we are building
 
+**App name: Stockora** ("Track. Manage. Grow."). Logo source: `branding/stockora_logo.png`; launcher
+icons in `android/app/src/main/res/mipmap-*` (navy #010D3E background) and `assets/images/app_icon.png`
+were cut from it. Backups still carry the old internal id `shop-stock` so older files restore.
+
 A simple, easy-to-use **inventory management app for a small retail shop**. The first example shop is a
 **vessel store** (steel/aluminium utensils: tiffin boxes, plates, tumblers, cookers, etc.), but the app
 should work for any small shop.
@@ -126,7 +130,7 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
-**Status (2026-12-17):** Phases 0–5 done. Phase 6 basics done (v0.6.0): Tamil/English app labels,
+**Status (2026-12-17):** Phases 0–5 done. Phase 6 basics done (now v0.6.1): Tamil/English app labels,
 backup & restore to a file, Excel/PDF report export, print/send sale bill, app lock (PIN + optional
 fingerprint). The user chose these; other Phase 6 items are not wanted yet. Bottom tabs: Stock ·
 Purchase · Sale · Reports · More (Suppliers, Backup, Stock adjustments, Shop details, App lock,

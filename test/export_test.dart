@@ -112,9 +112,9 @@ void main() {
 
   test('export file names carry the period', () async {
     final data = await ReportExport.load(store, dec);
-    expect(data.fileName('xlsx'), 'ShopStock-report-2026-12-01-to-2026-12-31.xlsx');
+    expect(data.fileName('xlsx'), 'Stockora-report-2026-12-01-to-2026-12-31.xlsx');
     final all = await ReportExport.load(store, DateRange.all);
-    expect(all.fileName('pdf'), 'ShopStock-report-start-to-${Dates.today()}.pdf');
+    expect(all.fileName('pdf'), 'Stockora-report-start-to-${Dates.today()}.pdf');
     expect(all.period(english), 'All time');
   });
 

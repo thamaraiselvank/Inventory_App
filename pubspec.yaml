@@ -1,7 +1,7 @@
 name: inventory_app
 description: "Offline inventory app for small shops."
 publish_to: 'none'
-version: 0.6.0+6
+version: 0.6.1+7
 
 environment:
   sdk: ^3.14.0
@@ -34,3 +34,5 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    - assets/images/app_icon.png
