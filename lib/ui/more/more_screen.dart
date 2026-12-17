@@ -7,6 +7,7 @@ import '../adjustments/adjustments_screen.dart';
 import '../setup/shop_form_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../widgets/common.dart';
+import 'backup_screen.dart';
 import 'language_picker.dart';
 
 /// "More" tab: settings and secondary screens.
@@ -49,6 +50,17 @@ class MoreScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const SuppliersScreen()),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.backup_outlined),
+                  title: Text(l.backupRestore),
+                  subtitle: Text(l.backupRestoreHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const BackupScreen()),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

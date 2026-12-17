@@ -1939,6 +1939,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in stock'**
   String get inStockLower;
+
+  /// No description provided for @errNotABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Shop Stock backup.'**
+  String get errNotABackup;
+
+  /// No description provided for @errBackupTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of the app. Update the app first.'**
+  String get errBackupTooNew;
+
+  /// No description provided for @errBackupDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file is damaged. Nothing was changed.'**
+  String get errBackupDamaged;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of all your data safe'**
+  String get backupRestoreHint;
+
+  /// No description provided for @saveBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get saveBackup;
+
+  /// No description provided for @saveBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves all products, suppliers, purchases and sales in one file. Send it to WhatsApp, Google Drive or email so it is safe even if this phone is lost.'**
+  String get saveBackupHint;
+
+  /// No description provided for @saveBackupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup file'**
+  String get saveBackupButton;
+
+  /// No description provided for @noBackupYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup saved yet'**
+  String get noBackupYet;
+
+  /// No description provided for @lastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String lastBackup(Object date);
+
+  /// No description provided for @backupShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} backup'**
+  String backupShareSubject(Object shop);
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restoreBackup;
+
+  /// No description provided for @restoreBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this on a new phone, or to go back to a saved copy. All data on this phone is replaced by the backup.'**
+  String get restoreBackupHint;
+
+  /// No description provided for @restoreBackupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup file'**
+  String get restoreBackupButton;
+
+  /// No description provided for @chooseBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Shop Stock backup'**
+  String get chooseBackupFile;
+
+  /// No description provided for @restoreQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreQ;
+
+  /// No description provided for @backupFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop}, saved on {date}.'**
+  String backupFrom(Object date, Object shop);
+
+  /// No description provided for @backupContents.
+  ///
+  /// In en, this message translates to:
+  /// **'{products} products, {purchases} purchases, {sales} sales.'**
+  String backupContents(Object products, Object purchases, Object sales);
+
+  /// No description provided for @restoreReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'All data now on this phone will be replaced.'**
+  String get restoreReplaces;
+
+  /// No description provided for @restoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreButton;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get restoreDone;
+
+  /// No description provided for @restoreOnNewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'New phone? Restore from a backup'**
+  String get restoreOnNewPhone;
 }
 
 class _AppLocalizationsDelegate

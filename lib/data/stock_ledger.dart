@@ -76,9 +76,10 @@ class StockLedger {
           final unit = product.first['unit'] as String;
           final date = d['date'] as String;
           throw AppException(
+            // Placeholders are passed in alphabetical order: date, product, qty.
             (t) => t.errNotEnoughStock(
-              label,
               Dates.display(date, t),
+              label,
               t.qtyWithUnit(Qty.format(balance), StockUnit.fromKey(unit)),
             ),
           );

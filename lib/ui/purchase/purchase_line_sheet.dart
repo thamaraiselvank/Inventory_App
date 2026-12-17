@@ -151,9 +151,10 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
     final last = _last;
     final lastInfo = last == null
         ? null
+        // Placeholders are passed in alphabetical order: per, price.
         : l.lastBoughtAt(
-            Money.format(last.ratePaise),
             last.priceBasis == PriceBasis.kg ? l.perKg : l.perUnit(_p.unit),
+            Money.format(last.ratePaise),
           );
     return Padding(
       padding: EdgeInsets.only(

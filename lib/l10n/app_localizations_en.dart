@@ -1076,4 +1076,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inStockLower => 'in stock';
+
+  @override
+  String get errNotABackup => 'This file is not a Shop Stock backup.';
+
+  @override
+  String get errBackupTooNew =>
+      'This backup was made by a newer version of the app. Update the app first.';
+
+  @override
+  String get errBackupDamaged =>
+      'This backup file is damaged. Nothing was changed.';
+
+  @override
+  String get backupRestore => 'Backup & restore';
+
+  @override
+  String get backupRestoreHint => 'Keep a copy of all your data safe';
+
+  @override
+  String get saveBackup => 'Save a backup';
+
+  @override
+  String get saveBackupHint =>
+      'Saves all products, suppliers, purchases and sales in one file. Send it to WhatsApp, Google Drive or email so it is safe even if this phone is lost.';
+
+  @override
+  String get saveBackupButton => 'Save backup file';
+
+  @override
+  String get noBackupYet => 'No backup saved yet';
+
+  @override
+  String lastBackup(Object date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String backupShareSubject(Object shop) {
+    return '$shop backup';
+  }
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get restoreBackup => 'Restore from a backup';
+
+  @override
+  String get restoreBackupHint =>
+      'Use this on a new phone, or to go back to a saved copy. All data on this phone is replaced by the backup.';
+
+  @override
+  String get restoreBackupButton => 'Choose backup file';
+
+  @override
+  String get chooseBackupFile => 'Choose a Shop Stock backup';
+
+  @override
+  String get restoreQ => 'Restore this backup?';
+
+  @override
+  String backupFrom(Object date, Object shop) {
+    return '$shop, saved on $date.';
+  }
+
+  @override
+  String backupContents(Object products, Object purchases, Object sales) {
+    return '$products products, $purchases purchases, $sales sales.';
+  }
+
+  @override
+  String get restoreReplaces => 'All data now on this phone will be replaced.';
+
+  @override
+  String get restoreButton => 'Restore';
+
+  @override
+  String get restoreDone => 'Backup restored';
+
+  @override
+  String get restoreOnNewPhone => 'New phone? Restore from a backup';
 }

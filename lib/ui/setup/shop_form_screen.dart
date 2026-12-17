@@ -7,6 +7,7 @@ import '../../state/app_store.dart';
 import '../widgets/common.dart';
 import '../widgets/save_bar.dart';
 import '../more/language_picker.dart';
+import '../more/backup_screen.dart';
 
 /// First-run shop setup, also used later to edit shop details.
 class ShopFormScreen extends StatefulWidget {
@@ -163,6 +164,14 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
                   prefixIcon: const Icon(Icons.receipt_long_outlined),
                 ),
               ),
+              if (widget.firstRun) ...[
+                const SizedBox(height: 24),
+                TextButton.icon(
+                  onPressed: _saving ? null : () => restoreFromFile(context),
+                  icon: const Icon(Icons.settings_backup_restore),
+                  label: Text(l.restoreOnNewPhone),
+                ),
+              ],
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/adjustment_repository.dart';
+import '../data/backup.dart';
 import '../data/database.dart';
 import '../data/sale_repository.dart';
 import '../data/insights_repository.dart';
@@ -24,7 +25,8 @@ class AppStore extends ChangeNotifier {
       sales = SaleRepository(database.db),
       adjustments = AdjustmentRepository(database.db),
       insights = InsightsRepository(database.db),
-      reports = ReportRepository(database.db);
+      reports = ReportRepository(database.db),
+      backup = BackupService(database.db);
 
   final AppDatabase database;
   final SettingsRepository settings;
@@ -36,6 +38,7 @@ class AppStore extends ChangeNotifier {
   final AdjustmentRepository adjustments;
   final InsightsRepository insights;
   final ReportRepository reports;
+  final BackupService backup;
 
   int _revision = 0;
   int get revision => _revision;
@@ -82,6 +85,13 @@ class AppStore extends ChangeNotifier {
 
   Future<void> saveShop(Shop shop) async {
     await shops.save(shop);
+    _shop = await shops.get();
+    changed();
+  }
+
+  /// Replaces all data with a backup, then reloads the shop and every screen.
+  Future<void> restoreBackup(Backup b) async {
+    await backup.restore(b);
     _shop = await shops.get();
     changed();
   }

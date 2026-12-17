@@ -7,6 +7,7 @@ import 'package:inventory_app/core/dates.dart';
 import 'package:inventory_app/core/qty.dart';
 import 'package:inventory_app/data/database.dart';
 import 'package:inventory_app/data/models.dart';
+import 'package:inventory_app/l10n/l10n.dart';
 import 'package:inventory_app/state/app_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -42,6 +43,28 @@ void main() {
       }
     },
   );
+
+  test('messages with several values put each value in the right place', () {
+    // gen-l10n orders placeholders alphabetically, not by position in the
+    // text, so every multi-value message is checked with its real output.
+    final l = english;
+    expect(l.errCodeUsed('TB-01', 'Tiffin Box'),
+        'Code TB-01 is already used by Tiffin Box. Each product needs a unique code.');
+    expect(l.errNotEnoughStock('12 Dec 2026', 'Tiffin Box', '-2 pcs'),
+        'Not enough stock of Tiffin Box on 12 Dec 2026. Stock would go to -2 pcs.');
+    expect(l.marginPer('₹70', 'per piece'), 'Margin ₹70 per piece');
+    expect(l.lastBoughtAt('per piece', '₹180'), 'Last bought at ₹180 per piece');
+    expect(l.lastSoldAgo('12 Dec', 40), 'Last sold 12 Dec (40 days ago)');
+    expect(l.backupFrom('17 Dec 2026', 'Lakshmi Vessels'), 'Lakshmi Vessels, saved on 17 Dec 2026.');
+    expect(l.backupContents(5, 3, 2), '5 products, 3 purchases, 2 sales.');
+
+    final arb = _arb('en')..removeWhere((k, _) => k.startsWith('@'));
+    final multi = arb.entries.where((e) => _placeholders(e.value as String).length > 1).map((e) => e.key);
+    expect(multi.toSet(), {
+      'errCodeUsed', 'errNotEnoughStock', 'marginPer', 'lastBoughtAt',
+      'lastSoldAgo', 'backupFrom', 'backupContents',
+    }, reason: 'add a check above for every new message with several values');
+  });
 
   group('Tamil interface', () {
     late AppDatabase db;
