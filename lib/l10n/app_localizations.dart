@@ -1979,14 +1979,26 @@ abstract class AppLocalizations {
   /// No description provided for @saveBackupHint.
   ///
   /// In en, this message translates to:
-  /// **'Saves all products, suppliers, purchases and sales in one file. Send it to WhatsApp, Google Drive or email so it is safe even if this phone is lost.'**
+  /// **'Saves all products, suppliers, purchases and sales in one file. Keep it in a folder on this phone (like Downloads), or send it to WhatsApp, Google Drive or email so it is safe even if this phone is lost.'**
   String get saveBackupHint;
 
   /// No description provided for @saveBackupButton.
   ///
   /// In en, this message translates to:
-  /// **'Save backup file'**
+  /// **'Save to phone'**
   String get saveBackupButton;
+
+  /// No description provided for @shareBackupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share (WhatsApp, Drive, email)'**
+  String get shareBackupButton;
+
+  /// No description provided for @chooseBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to save the backup'**
+  String get chooseBackupFolder;
 
   /// No description provided for @noBackupYet.
   ///

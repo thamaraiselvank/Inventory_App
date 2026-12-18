@@ -130,7 +130,7 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
-**Status (2026-12-18):** Phases 0–5 done. Phase 6 basics done (now v0.6.2): Tamil/English app labels,
+**Status (2026-12-18):** Phases 0–5 done. Phase 6 basics done (now v0.6.3): Tamil/English app labels,
 backup & restore to a file, Excel/PDF report export, print/send sale bill, app lock (PIN + optional
 fingerprint). The user chose these; other Phase 6 items are not wanted yet. Bottom tabs: Stock ·
 Purchase · Sale · Reports · More (Suppliers, Backup, Stock adjustments, Shop details, App lock,

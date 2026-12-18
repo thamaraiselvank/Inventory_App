@@ -1107,10 +1107,17 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get saveBackupHint =>
-      'எல்லாப் பொருட்கள், சப்ளையர்கள், கொள்முதல், விற்பனை அனைத்தையும் ஒரே கோப்பில் சேமிக்கும். இந்த ஃபோன் தொலைந்தாலும் பாதுகாப்பாக இருக்க WhatsApp, Google Drive அல்லது மின்னஞ்சலுக்கு அனுப்புங்கள்.';
+      'எல்லாப் பொருட்கள், சப்ளையர்கள், கொள்முதல், விற்பனை அனைத்தையும் ஒரே கோப்பில் சேமிக்கும். இந்த ஃபோனில் ஒரு கோப்புறையில் (Downloads போல) வைக்கலாம், அல்லது ஃபோன் தொலைந்தாலும் பாதுகாப்பாக இருக்க WhatsApp, Google Drive அல்லது மின்னஞ்சலுக்கு அனுப்பலாம்.';
 
   @override
-  String get saveBackupButton => 'காப்புப் பிரதி கோப்பைச் சேமி';
+  String get saveBackupButton => 'ஃபோனில் சேமி';
+
+  @override
+  String get shareBackupButton => 'பகிர் (WhatsApp, Drive, மின்னஞ்சல்)';
+
+  @override
+  String get chooseBackupFolder =>
+      'காப்புப் பிரதியை எங்கே சேமிப்பது என்று தேர்ந்தெடுக்கவும்';
 
   @override
   String get noBackupYet => 'இன்னும் காப்புப் பிரதி சேமிக்கவில்லை';

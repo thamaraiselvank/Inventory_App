@@ -1099,10 +1099,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveBackupHint =>
-      'Saves all products, suppliers, purchases and sales in one file. Send it to WhatsApp, Google Drive or email so it is safe even if this phone is lost.';
+      'Saves all products, suppliers, purchases and sales in one file. Keep it in a folder on this phone (like Downloads), or send it to WhatsApp, Google Drive or email so it is safe even if this phone is lost.';
 
   @override
-  String get saveBackupButton => 'Save backup file';
+  String get saveBackupButton => 'Save to phone';
+
+  @override
+  String get shareBackupButton => 'Share (WhatsApp, Drive, email)';
+
+  @override
+  String get chooseBackupFolder => 'Choose where to save the backup';
 
   @override
   String get noBackupYet => 'No backup saved yet';

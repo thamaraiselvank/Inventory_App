@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -16,7 +17,8 @@ import '../widgets/loader.dart';
 
 const _lastBackupKey = 'last_backup_at';
 
-/// Save all data to a file the owner can keep on WhatsApp, Drive or email,
+/// Save all data to a file the owner keeps in a phone folder, or on
+/// WhatsApp, Drive or email,
 /// and restore it on this or another phone.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
@@ -28,7 +30,36 @@ class BackupScreen extends StatefulWidget {
 class _BackupScreenState extends State<BackupScreen> {
   bool _busy = false;
 
-  Future<void> _save() async {
+  Future<void> _backedUp() async {
+    final store = context.read<AppStore>();
+    await store.settings.set(_lastBackupKey, Dates.today());
+    store.changed();
+    if (mounted) showMessage(context, context.l10n.backupSaved);
+  }
+
+  /// Saves the file into a folder the owner picks (Downloads or any other),
+  /// through Android's own "save to" screen, so no storage permission is needed.
+  Future<void> _saveToPhone() async {
+    final store = context.read<AppStore>();
+    final l = context.l10n;
+    setState(() => _busy = true);
+    try {
+      final saved = await FilePicker.saveFile(
+        dialogTitle: l.chooseBackupFolder,
+        fileName: backupFileName(),
+        bytes: utf8.encode(await store.backup.export()),
+        mimeType: 'application/json',
+      );
+      if (saved != null) await _backedUp();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Sends the file to WhatsApp, Google Drive, email and so on.
+  Future<void> _share() async {
     final store = context.read<AppStore>();
     final l = context.l10n;
     setState(() => _busy = true);
@@ -38,11 +69,7 @@ class _BackupScreenState extends State<BackupScreen> {
         files: [XFile(file.path, mimeType: 'application/json')],
         subject: l.backupShareSubject(store.shop?.oneLineName ?? l.appTitle),
       ));
-      if (result.status == ShareResultStatus.success) {
-        await store.settings.set(_lastBackupKey, Dates.today());
-        store.changed();
-        if (mounted) showMessage(context, l.backupSaved);
-      }
+      if (result.status == ShareResultStatus.success) await _backedUp();
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -92,9 +119,15 @@ class _BackupScreenState extends State<BackupScreen> {
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: _busy ? null : _save,
-                    icon: const Icon(Icons.backup_outlined),
+                    onPressed: _busy ? null : _saveToPhone,
+                    icon: const Icon(Icons.save_alt),
                     label: Text(l.saveBackupButton),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _share,
+                    icon: const Icon(Icons.share_outlined),
+                    label: Text(l.shareBackupButton),
                   ),
                 ],
               ),
@@ -126,12 +159,16 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 }
 
+/// "Stockora-backup-2026-12-18-1430.json".
+String backupFileName({String prefix = 'Stockora-backup'}) {
+  final stamp = DateTime.now();
+  return '$prefix-${Dates.toStore(stamp)}-'
+      '${stamp.hour.toString().padLeft(2, '0')}${stamp.minute.toString().padLeft(2, '0')}.json';
+}
+
 /// Writes the backup JSON into [dir] and returns the file.
 Future<File> writeBackupFile(AppStore store, Directory dir, {String prefix = 'Stockora-backup'}) async {
-  final stamp = DateTime.now();
-  final name = '$prefix-${Dates.toStore(stamp)}-'
-      '${stamp.hour.toString().padLeft(2, '0')}${stamp.minute.toString().padLeft(2, '0')}.json';
-  final file = File(p.join(dir.path, name));
+  final file = File(p.join(dir.path, backupFileName(prefix: prefix)));
   await file.writeAsString(await store.backup.export());
   return file;
 }
