@@ -38,7 +38,7 @@ class _StockScreenState extends State<StockScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              store.shop?.name ?? l.tabStock,
+              store.shop?.oneLineName ?? l.tabStock,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

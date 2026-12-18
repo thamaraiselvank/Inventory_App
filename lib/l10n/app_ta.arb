@@ -393,5 +393,16 @@
   "pinChanged": "PIN மாற்றப்பட்டது",
   "useFingerprint": "கைரேகை பயன்படுத்து",
   "eraseDigit": "அழி",
-  "phoneLockNotSetUp": "இந்த போனில் திரைப் பூட்டு அமைக்கப்படவில்லை, எனவே PIN-ஐத் தவிர்க்க முடியாது."
+  "phoneLockNotSetUp": "இந்த போனில் திரைப் பூட்டு அமைக்கப்படவில்லை, எனவே PIN-ஐத் தவிர்க்க முடியாது.",
+  "itemNumber": "எண்",
+  "itemNumberHint": "எ.கா. 12",
+  "itemNumberHelper": "இந்தப் பொருளுக்கான கடையின் சொந்த எண் (விருப்பம்)",
+  "itemNoValue": "எண் {number}",
+  "colItemNo": "எண்",
+  "purchasePrice": "வாங்கிய விலை",
+  "purchaseRateValue": "{price} {per}",
+  "purchaseCostEach": "அதாவது {per} {price}",
+  "boughtOnDate": "{date} அன்று வாங்கியது",
+  "shopNameTamil": "கடையின் பெயர் (தமிழில்)",
+  "shopNameTamilHelper": "விருப்பம். பில்லில் கடையின் பெயருக்குக் கீழே அச்சிடப்படும்"
 }

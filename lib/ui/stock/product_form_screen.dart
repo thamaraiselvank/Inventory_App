@@ -26,6 +26,7 @@ class ProductFormScreen extends StatefulWidget {
 class _ProductFormScreenState extends State<ProductFormScreen> {
   final _form = GlobalKey<FormState>();
   late final TextEditingController _code;
+  late final TextEditingController _itemNo;
   late final TextEditingController _name;
   late final TextEditingController _size;
   late final TextEditingController _category;
@@ -45,6 +46,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     super.initState();
     final p = widget.product;
     _code = TextEditingController(text: p?.code ?? widget.initialCode);
+    _itemNo = TextEditingController(text: p?.itemNo);
     _name = TextEditingController(text: p?.name);
     _size = TextEditingController(text: p?.size);
     _category = TextEditingController(text: p?.category);
@@ -77,6 +79,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   void dispose() {
     for (final c in [
       _code,
+      _itemNo,
       _name,
       _size,
       _category,
@@ -107,6 +110,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final product = Product(
       id: widget.product?.id,
       code: _code.text,
+      itemNo: _itemNo.text,
       name: _name.text,
       size: _size.text,
       category: _category.text,
@@ -187,6 +191,17 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 },
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? l.pleaseEnterCode : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _itemNo,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: l.itemNumber,
+                  hintText: l.itemNumberHint,
+                  prefixIcon: const Icon(Icons.tag),
+                  helperText: l.itemNumberHelper,
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(

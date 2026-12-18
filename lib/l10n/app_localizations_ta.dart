@@ -1376,4 +1376,47 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get phoneLockNotSetUp =>
       'இந்த போனில் திரைப் பூட்டு அமைக்கப்படவில்லை, எனவே PIN-ஐத் தவிர்க்க முடியாது.';
+
+  @override
+  String get itemNumber => 'எண்';
+
+  @override
+  String get itemNumberHint => 'எ.கா. 12';
+
+  @override
+  String get itemNumberHelper =>
+      'இந்தப் பொருளுக்கான கடையின் சொந்த எண் (விருப்பம்)';
+
+  @override
+  String itemNoValue(Object number) {
+    return 'எண் $number';
+  }
+
+  @override
+  String get colItemNo => 'எண்';
+
+  @override
+  String get purchasePrice => 'வாங்கிய விலை';
+
+  @override
+  String purchaseRateValue(Object per, Object price) {
+    return '$price $per';
+  }
+
+  @override
+  String purchaseCostEach(Object per, Object price) {
+    return 'அதாவது $per $price';
+  }
+
+  @override
+  String boughtOnDate(Object date) {
+    return '$date அன்று வாங்கியது';
+  }
+
+  @override
+  String get shopNameTamil => 'கடையின் பெயர் (தமிழில்)';
+
+  @override
+  String get shopNameTamilHelper =>
+      'விருப்பம். பில்லில் கடையின் பெயருக்குக் கீழே அச்சிடப்படும்';
 }

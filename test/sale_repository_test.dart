@@ -28,7 +28,7 @@ void main() {
     sales = SaleRepository(db.db);
     adjustments = AdjustmentRepository(db.db);
     tiffinId = await products.insert(const Product(code: 'TB-01', name: 'Tiffin Box', sellingPricePaise: 25000));
-    plateId = await products.insert(const Product(code: 'PL-10', name: 'Plate', openingMilli: 5000));
+    plateId = await products.insert(const Product(code: 'PL-10', name: 'Plate', openingMilli: 5000, itemNo: '7'));
     supplierId = await SupplierRepository(db.db).insert(const Supplier(name: 'Sri Murugan Steels'));
     // 20 tiffin boxes bought on 10 Dec.
     await purchases.create(Purchase(date: '2026-12-10', supplierId: supplierId, lines: [
@@ -62,6 +62,7 @@ void main() {
       expect(s.totalPaise, 25000 + 12000);
       expect(s.customerName, 'Ravi');
       expect(s.lines.map((l) => l.productCode), ['TB-01', 'PL-10']);
+      expect(s.lines.map((l) => l.productItemNo), [null, '7'], reason: 'the bill prints the product number');
     });
 
     test('overselling is refused and nothing is saved', () async {

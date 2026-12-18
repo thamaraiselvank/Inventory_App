@@ -393,5 +393,16 @@
   "pinChanged": "PIN changed",
   "useFingerprint": "Use fingerprint",
   "eraseDigit": "Erase",
-  "phoneLockNotSetUp": "This phone has no screen lock set up, so the PIN cannot be skipped."
+  "phoneLockNotSetUp": "This phone has no screen lock set up, so the PIN cannot be skipped.",
+  "itemNumber": "Number",
+  "itemNumberHint": "e.g. 12",
+  "itemNumberHelper": "Your shop's own number for this item (optional)",
+  "itemNoValue": "No. {number}",
+  "colItemNo": "No.",
+  "purchasePrice": "Purchase price",
+  "purchaseRateValue": "{price} {per}",
+  "purchaseCostEach": "That is {price} {per}",
+  "boughtOnDate": "Bought on {date}",
+  "shopNameTamil": "Shop name in Tamil",
+  "shopNameTamilHelper": "Optional. Printed below the shop name on bills"
 }

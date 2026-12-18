@@ -58,12 +58,15 @@ void main() {
     expect(l.backupFrom('17 Dec 2026', 'Lakshmi Vessels'), 'Lakshmi Vessels, saved on 17 Dec 2026.');
     expect(l.backupContents(5, 3, 2), '5 products, 3 purchases, 2 sales.');
     expect(l.pageOf(2, 5), 'Page 2 of 5');
+    expect(l.purchaseRateValue('per kg', '₹450'), '₹450 per kg');
+    expect(l.purchaseCostEach('per piece', '₹180'), 'That is ₹180 per piece');
 
     final arb = _arb('en')..removeWhere((k, _) => k.startsWith('@'));
     final multi = arb.entries.where((e) => _placeholders(e.value as String).length > 1).map((e) => e.key);
     expect(multi.toSet(), {
       'errCodeUsed', 'errNotEnoughStock', 'marginPer', 'lastBoughtAt',
       'lastSoldAgo', 'backupFrom', 'backupContents', 'pageOf',
+      'purchaseRateValue', 'purchaseCostEach',
     }, reason: 'add a check above for every new message with several values');
   });
 

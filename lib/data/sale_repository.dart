@@ -94,7 +94,7 @@ class SaleRepository {
     final lines = await _db.rawQuery(
       '''
       SELECT sl.*, p.name || CASE WHEN p.size IS NULL THEN '' ELSE ' (' || p.size || ')' END AS product_name,
-             p.code AS product_code, p.unit AS product_unit
+             p.code AS product_code, p.item_no AS product_item_no, p.unit AS product_unit
         FROM sale_lines sl JOIN products p ON p.id = sl.product_id
        WHERE sl.sale_id = ?
        ORDER BY sl.id

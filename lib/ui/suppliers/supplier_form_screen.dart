@@ -99,6 +99,11 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
                 controller: _name,
                 autofocus: !_editing,
                 textCapitalization: TextCapitalization.words,
+                // Enter starts a new line, so a long name can be split.
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                minLines: 1,
+                maxLines: 3,
                 decoration: InputDecoration(
                   labelText: l.supplierNameRequired,
                   prefixIcon: const Icon(Icons.local_shipping_outlined),
@@ -119,8 +124,10 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _address,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
                 minLines: 1,
-                maxLines: 3,
+                maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   labelText: l.address,

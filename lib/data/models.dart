@@ -39,20 +39,29 @@ enum PriceBasis {
 class Shop {
   const Shop({
     required this.name,
+    this.nameTa,
     this.ownerName,
     this.phone,
     this.address,
     this.gstNo,
   });
 
+  /// May hold line breaks: the owner can split a long name over lines.
   final String name;
+
+  /// The shop name in Tamil, optional. Printed below [name] on bills.
+  final String? nameTa;
   final String? ownerName;
   final String? phone;
   final String? address;
   final String? gstNo;
 
+  /// [name] on one line, for titles and message subjects.
+  String get oneLineName => name.trim().replaceAll(RegExp(r'\s*\n\s*'), ' ');
+
   factory Shop.fromRow(Map<String, Object?> r) => Shop(
         name: r['name'] as String,
+        nameTa: r['name_ta'] as String?,
         ownerName: r['owner_name'] as String?,
         phone: r['phone'] as String?,
         address: r['address'] as String?,
@@ -61,6 +70,7 @@ class Shop {
 
   Map<String, Object?> toRow() => {
         'name': name.trim(),
+        'name_ta': _blankToNull(nameTa),
         'owner_name': _blankToNull(ownerName),
         'phone': _blankToNull(phone),
         'address': _blankToNull(address),
@@ -73,6 +83,7 @@ class Product {
     this.id,
     required this.code,
     required this.name,
+    this.itemNo,
     this.size,
     this.category,
     this.unit = StockUnit.piece,
@@ -86,6 +97,9 @@ class Product {
   final int? id;
   final String code;
   final String name;
+
+  /// The shop's own number for this item (optional, not unique). Printed on bills.
+  final String? itemNo;
   final String? size;
   final String? category;
   final StockUnit unit;
@@ -112,6 +126,7 @@ class Product {
         id: r['id'] as int,
         code: r['code'] as String,
         name: r['name'] as String,
+        itemNo: r['item_no'] as String?,
         size: r['size'] as String?,
         category: r['category'] as String?,
         unit: StockUnit.fromKey(r['unit'] as String),
@@ -127,6 +142,7 @@ class Product {
         'code_norm': normalizeCode(code),
         'name': name.trim(),
         'name_norm': name.trim().toLowerCase(),
+        'item_no': _blankToNull(itemNo),
         'size': _blankToNull(size),
         'category': _blankToNull(category),
         'unit': unit.key,
@@ -292,6 +308,7 @@ class SaleLine {
     required this.totalPaise,
     this.productName,
     this.productCode,
+    this.productItemNo,
     this.productUnit,
   });
 
@@ -303,6 +320,7 @@ class SaleLine {
 
   final String? productName;
   final String? productCode;
+  final String? productItemNo;
   final StockUnit? productUnit;
 
   factory SaleLine.fromRow(Map<String, Object?> r) => SaleLine(
@@ -313,6 +331,7 @@ class SaleLine {
         totalPaise: r['total_paise'] as int,
         productName: r['product_name'] as String?,
         productCode: r['product_code'] as String?,
+        productItemNo: r['product_item_no'] as String?,
         productUnit: r['product_unit'] == null
             ? null
             : StockUnit.fromKey(r['product_unit'] as String),

@@ -29,7 +29,7 @@ Uint8List buildReportExcel(ReportExport d, AppLocalizations l) {
   // Summary.
   final summary = excel[summaryName];
   final s = d.summary;
-  summary.appendRow([TextCellValue(d.shop?.name ?? l.appTitle)]);
+  summary.appendRow([TextCellValue(d.shop?.oneLineName ?? l.appTitle)]);
   summary.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).cellStyle = CellStyle(bold: true, fontSize: 14);
   summary.appendRow([TextCellValue(l.reportPeriod), TextCellValue(d.period(l))]);
   summary.appendRow([TextCellValue(l.reportCreated), _date(Dates.toStore(d.createdAt))]);

@@ -12,7 +12,9 @@ class AppDatabase {
 
   final Database db;
 
-  static const int schemaVersion = 1;
+  /// 1: first release. 2: product number (`products.item_no`) and the shop
+  /// name in Tamil (`shop.name_ta`).
+  static const int schemaVersion = 2;
   static const String fileName = 'inventory.db';
 
   /// Opens (and creates or migrates) the database. Tests pass a [factory]
@@ -26,12 +28,20 @@ class AppDatabase {
         version: schemaVersion,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) => _create(db),
+        onUpgrade: _upgrade,
       ),
     );
     return AppDatabase._(db);
   }
 
   Future<void> close() => db.close();
+
+  static Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE products ADD COLUMN item_no TEXT');
+      await db.execute('ALTER TABLE shop ADD COLUMN name_ta TEXT');
+    }
+  }
 
   static Future<void> _create(Database db) async {
     final batch = db.batch();
@@ -46,6 +56,7 @@ class AppDatabase {
       CREATE TABLE shop (
         id         INTEGER PRIMARY KEY CHECK (id = 1),
         name       TEXT NOT NULL,
+        name_ta    TEXT,
         owner_name TEXT,
         phone      TEXT,
         address    TEXT,
@@ -59,6 +70,7 @@ class AppDatabase {
         id                  INTEGER PRIMARY KEY AUTOINCREMENT,
         code                TEXT NOT NULL,
         code_norm           TEXT NOT NULL UNIQUE,
+        item_no             TEXT,
         name                TEXT NOT NULL,
         name_norm           TEXT NOT NULL,
         size                TEXT,

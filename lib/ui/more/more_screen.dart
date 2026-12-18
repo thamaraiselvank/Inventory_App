@@ -29,7 +29,7 @@ class MoreScreen extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(Icons.storefront_outlined),
-              title: Text(store.shop?.name ?? l.shop),
+              title: Text(store.shop?.oneLineName ?? l.shop),
               subtitle: Text(l.shopDetails),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(

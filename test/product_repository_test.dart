@@ -37,6 +37,16 @@ void main() {
       await shops.save(const Shop(name: 'Lakshmi Steels'));
       shop = await shops.get();
       expect(shop!.name, 'Lakshmi Steels');
+      expect(shop.nameTa, isNull);
+    });
+
+    test('keeps a Tamil name and a name typed over two lines', () async {
+      final shops = ShopRepository(db.db);
+      await shops.save(const Shop(name: 'Sri Lakshmi\nVessels Stores ', nameTa: ' ஸ்ரீ லட்சுமி பாத்திரக் கடை '));
+      final shop = await shops.get();
+      expect(shop!.name, 'Sri Lakshmi\nVessels Stores');
+      expect(shop.oneLineName, 'Sri Lakshmi Vessels Stores');
+      expect(shop.nameTa, 'ஸ்ரீ லட்சுமி பாத்திரக் கடை');
     });
 
     test('requires a shop name', () async {
@@ -116,7 +126,14 @@ void main() {
     setUp(() async {
       await products.insert(tiffin(code: 'TB-01'));
       await products.insert(const Product(code: 'PL-10', name: 'Dinner Plate', size: '10 inch'));
-      await products.insert(const Product(code: 'TM-01', name: 'டம்ளர்', openingMilli: 5000));
+      await products.insert(const Product(code: 'TM-01', name: 'டம்ளர்', openingMilli: 5000, itemNo: '12'));
+    });
+
+    test('keeps the product number, and finds a product by its exact number', () async {
+      expect((await products.list(query: 'TM-01')).single.itemNo, '12');
+      expect((await products.list(query: '12')).single.code, 'TM-01');
+      expect(await products.list(query: '2'), isEmpty, reason: 'a number matches only in full');
+      expect((await products.list(query: 'TB-01')).single.itemNo, isNull);
     });
 
     test('new product stock equals opening stock', () async {

@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/qty.dart';
 import '../../core/theme.dart';
+import '../../data/insights_repository.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_store.dart';
 
 /// Bottom sheet to enter quantity and price for one sold product.
 ///
@@ -51,11 +55,15 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
   late final TextEditingController _total;
   bool _totalEdited = false;
 
+  /// The latest purchase rate, shown (read-only) above the selling price.
+  late final Future<LastPurchaseRate?> _bought;
+
   Product get _p => widget.product;
 
   @override
   void initState() {
     super.initState();
+    _bought = context.read<AppStore>().insights.lastPurchaseRate(_p.id!);
     final l = widget.initial;
     _qty = TextEditingController(
       text: l == null
@@ -117,6 +125,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
         totalPaise: Money.parse(_total.text) ?? _autoTotal() ?? 0,
         productName: _p.displayName,
         productCode: _p.code,
+        productItemNo: _p.itemNo,
         productUnit: _p.unit,
       ),
     );
@@ -146,7 +155,8 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
             children: [
               Text(_p.displayName, style: text.titleLarge),
               Text(
-                _p.code,
+                [_p.code, if (_p.itemNo != null) l.itemNoValue(_p.itemNo!)]
+                    .join('  ·  '),
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -208,6 +218,8 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
                 },
               ),
               const SizedBox(height: 16),
+              _PurchasePrice(product: _p, bought: _bought),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _rate,
                 keyboardType: const TextInputType.numberWithOptions(
@@ -264,6 +276,53 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What the product was last bought at, per kg or per piece as on the
+/// purchase bill. Shown only; it cannot be edited here.
+class _PurchasePrice extends StatelessWidget {
+  const _PurchasePrice({required this.product, required this.bought});
+
+  final Product product;
+  final Future<LastPurchaseRate?> bought;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return FutureBuilder<LastPurchaseRate?>(
+      future: bought,
+      builder: (context, snap) {
+        final r = snap.data;
+        String value;
+        String? helper;
+        if (snap.connectionState != ConnectionState.done) {
+          value = '…';
+        } else if (r == null) {
+          value = l.notBoughtYet;
+        } else {
+          final byKg = r.basis == PriceBasis.kg;
+          value = l.purchaseRateValue(
+            byKg ? l.perKg : l.perUnit(product.unit),
+            Money.format(r.ratePaise),
+          );
+          final bought = l.boughtOnDate(Dates.display(r.date, l));
+          helper = byKg && product.unit != StockUnit.kg
+              ? '${l.purchaseCostEach(l.perUnit(product.unit), Money.format(r.costPerUnitPaise))} · $bought'
+              : bought;
+        }
+        return InputDecorator(
+          decoration: InputDecoration(
+            labelText: l.purchasePrice,
+            enabled: false,
+            helperText: helper,
+            prefixIcon: const Icon(Icons.lock_outline, size: 20),
+          ),
+          child: Text(value, style: text.titleMedium),
+        );
+      },
     );
   }
 }

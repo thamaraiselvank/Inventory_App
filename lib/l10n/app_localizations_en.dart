@@ -1362,4 +1362,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get phoneLockNotSetUp =>
       'This phone has no screen lock set up, so the PIN cannot be skipped.';
+
+  @override
+  String get itemNumber => 'Number';
+
+  @override
+  String get itemNumberHint => 'e.g. 12';
+
+  @override
+  String get itemNumberHelper =>
+      'Your shop\'s own number for this item (optional)';
+
+  @override
+  String itemNoValue(Object number) {
+    return 'No. $number';
+  }
+
+  @override
+  String get colItemNo => 'No.';
+
+  @override
+  String get purchasePrice => 'Purchase price';
+
+  @override
+  String purchaseRateValue(Object per, Object price) {
+    return '$price $per';
+  }
+
+  @override
+  String purchaseCostEach(Object per, Object price) {
+    return 'That is $price $per';
+  }
+
+  @override
+  String boughtOnDate(Object date) {
+    return 'Bought on $date';
+  }
+
+  @override
+  String get shopNameTamil => 'Shop name in Tamil';
+
+  @override
+  String get shopNameTamilHelper =>
+      'Optional. Printed below the shop name on bills';
 }

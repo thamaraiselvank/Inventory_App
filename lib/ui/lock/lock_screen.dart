@@ -57,7 +57,7 @@ class _LockScreenState extends State<LockScreen> {
                 Icon(Icons.lock_outline, size: 40, color: theme.colorScheme.primary),
                 const SizedBox(height: 12),
                 Text(
-                  store.shop?.name ?? l.appTitle,
+                  store.shop?.oneLineName ?? l.appTitle,
                   style: theme.textTheme.titleLarge,
                   textAlign: TextAlign.center,
                 ),

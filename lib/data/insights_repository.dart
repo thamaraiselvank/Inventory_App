@@ -66,6 +66,25 @@ class PricePoint {
   final String supplier;
 }
 
+/// The rate paid on a product's latest purchase, as written on the bill.
+class LastPurchaseRate {
+  const LastPurchaseRate({
+    required this.date,
+    required this.basis,
+    required this.ratePaise,
+    required this.costPerUnitPaise,
+  });
+
+  final String date;
+
+  /// Whether [ratePaise] is per stock unit or per kg.
+  final PriceBasis basis;
+  final int ratePaise;
+
+  /// Cost of one stock unit on that purchase (total ÷ quantity).
+  final int costPerUnitPaise;
+}
+
 /// Summary numbers for one product.
 class ProductStats {
   const ProductStats({
@@ -229,6 +248,25 @@ class InsightsRepository {
       lastPurchaseCostPaise: l == null
           ? null
           : ((l['total_paise'] as int) * 1000 / (l['qty_milli'] as int)).round(),
+    );
+  }
+
+  /// The latest purchase rate of [productId], or null if never bought.
+  Future<LastPurchaseRate?> lastPurchaseRate(int productId) async {
+    final rows = await _db.rawQuery('''
+      SELECT pu.date, pl.price_basis, pl.rate_paise, pl.qty_milli, pl.total_paise
+        FROM purchase_lines pl
+        JOIN purchases pu ON pu.id = pl.purchase_id
+       WHERE pl.product_id = ?
+       ORDER BY pu.date DESC, pu.id DESC, pl.id DESC LIMIT 1
+    ''', [productId]);
+    if (rows.isEmpty) return null;
+    final r = rows.first;
+    return LastPurchaseRate(
+      date: r['date'] as String,
+      basis: PriceBasis.fromKey(r['price_basis'] as String),
+      ratePaise: r['rate_paise'] as int,
+      costPerUnitPaise: ((r['total_paise'] as int) * 1000 / (r['qty_milli'] as int)).round(),
     );
   }
 

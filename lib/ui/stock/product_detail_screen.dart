@@ -157,6 +157,8 @@ class _ProductDetailView extends StatelessWidget {
                     spacing: 8,
                     children: [
                       Tag(p.code, color: scheme.primary),
+                      if (p.itemNo != null)
+                        Tag(l.itemNoValue(p.itemNo!), color: scheme.secondary),
                       if (!p.active) Tag(l.inactive, color: scheme.outline),
                     ],
                   ),

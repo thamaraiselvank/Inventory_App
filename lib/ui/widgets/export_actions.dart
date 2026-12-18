@@ -78,7 +78,7 @@ Future<void> exportReport(BuildContext context, DateRange range) {
   final l = context.l10n;
   Future<void> run(bool excel) async {
     final data = await ReportExport.load(store, range);
-    final subject = '${store.shop?.name ?? l.appTitle} · ${l.tabReports} · ${data.period(l)}';
+    final subject = '${store.shop?.oneLineName ?? l.appTitle} · ${l.tabReports} · ${data.period(l)}';
     if (excel) {
       await _shareFile(
         buildReportExcel(data, l),
@@ -108,7 +108,7 @@ Future<void> billActions(BuildContext context, Sale sale) {
     }),
     _Choice(Icons.share_outlined, l.shareBill, l.shareBillHint, () async {
       final bytes = await buildBillPdf(sale, shop, l);
-      final subject = '${shop?.name ?? l.appTitle} · ${l.billNoValue(sale.billNo ?? '${sale.id}')} · '
+      final subject = '${shop?.oneLineName ?? l.appTitle} · ${l.billNoValue(sale.billNo ?? '${sale.id}')} · '
           '${Dates.display(sale.date, l)}';
       await _shareFile(bytes, billFileName(sale), 'application/pdf', subject);
     }),

@@ -22,6 +22,7 @@ class ShopFormScreen extends StatefulWidget {
 class _ShopFormScreenState extends State<ShopFormScreen> {
   final _form = GlobalKey<FormState>();
   late final TextEditingController _name;
+  late final TextEditingController _nameTa;
   late final TextEditingController _owner;
   late final TextEditingController _phone;
   late final TextEditingController _address;
@@ -33,6 +34,7 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
     super.initState();
     final shop = context.read<AppStore>().shop;
     _name = TextEditingController(text: shop?.name);
+    _nameTa = TextEditingController(text: shop?.nameTa);
     _owner = TextEditingController(text: shop?.ownerName);
     _phone = TextEditingController(text: shop?.phone);
     _address = TextEditingController(text: shop?.address);
@@ -41,7 +43,7 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _owner, _phone, _address, _gst]) {
+    for (final c in [_name, _nameTa, _owner, _phone, _address, _gst]) {
       c.dispose();
     }
     super.dispose();
@@ -54,6 +56,7 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
       await context.read<AppStore>().saveShop(
         Shop(
           name: _name.text,
+          nameTa: _nameTa.text,
           ownerName: _owner.text,
           phone: _phone.text,
           address: _address.text,
@@ -126,12 +129,30 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
                 controller: _name,
                 autofocus: widget.firstRun,
                 textCapitalization: TextCapitalization.words,
+                // Enter starts a new line, so a long name can be split.
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                minLines: 1,
+                maxLines: 3,
                 decoration: InputDecoration(
                   labelText: l.shopNameRequired,
                   prefixIcon: const Icon(Icons.storefront_outlined),
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? l.errEnterShopName : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _nameTa,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: l.shopNameTamil,
+                  helperText: l.shopNameTamilHelper,
+                  prefixIcon: const Icon(Icons.translate),
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -154,8 +175,10 @@ class _ShopFormScreenState extends State<ShopFormScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _address,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
                 minLines: 1,
-                maxLines: 3,
+                maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   labelText: l.address,

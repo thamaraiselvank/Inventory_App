@@ -2461,6 +2461,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone has no screen lock set up, so the PIN cannot be skipped.'**
   String get phoneLockNotSetUp;
+
+  /// No description provided for @itemNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get itemNumber;
+
+  /// No description provided for @itemNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 12'**
+  String get itemNumberHint;
+
+  /// No description provided for @itemNumberHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop\'s own number for this item (optional)'**
+  String get itemNumberHelper;
+
+  /// No description provided for @itemNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {number}'**
+  String itemNoValue(Object number);
+
+  /// No description provided for @colItemNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get colItemNo;
+
+  /// No description provided for @purchasePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase price'**
+  String get purchasePrice;
+
+  /// No description provided for @purchaseRateValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} {per}'**
+  String purchaseRateValue(Object per, Object price);
+
+  /// No description provided for @purchaseCostEach.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {price} {per}'**
+  String purchaseCostEach(Object per, Object price);
+
+  /// No description provided for @boughtOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought on {date}'**
+  String boughtOnDate(Object date);
+
+  /// No description provided for @shopNameTamil.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name in Tamil'**
+  String get shopNameTamil;
+
+  /// No description provided for @shopNameTamilHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Printed below the shop name on bills'**
+  String get shopNameTamilHelper;
 }
 
 class _AppLocalizationsDelegate

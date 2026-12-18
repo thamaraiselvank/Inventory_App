@@ -36,7 +36,7 @@ class _BackupScreenState extends State<BackupScreen> {
       final file = await writeBackupFile(store, await getTemporaryDirectory());
       final result = await SharePlus.instance.share(ShareParams(
         files: [XFile(file.path, mimeType: 'application/json')],
-        subject: l.backupShareSubject(store.shop?.name ?? l.appTitle),
+        subject: l.backupShareSubject(store.shop?.oneLineName ?? l.appTitle),
       ));
       if (result.status == ShareResultStatus.success) {
         await store.settings.set(_lastBackupKey, Dates.today());

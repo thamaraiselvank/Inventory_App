@@ -103,6 +103,13 @@ class ProductTile extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Tag(product.code, color: scheme.primary),
+                        if (product.itemNo != null)
+                          Text(
+                            context.l10n.itemNoValue(product.itemNo!),
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                         if (product.category != null)
                           Text(
                             product.category!,

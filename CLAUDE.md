@@ -130,11 +130,16 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
-**Status (2026-12-17):** Phases 0–5 done. Phase 6 basics done (now v0.6.1): Tamil/English app labels,
+**Status (2026-12-18):** Phases 0–5 done. Phase 6 basics done (now v0.6.2): Tamil/English app labels,
 backup & restore to a file, Excel/PDF report export, print/send sale bill, app lock (PIN + optional
 fingerprint). The user chose these; other Phase 6 items are not wanted yet. Bottom tabs: Stock ·
 Purchase · Sale · Reports · More (Suppliers, Backup, Stock adjustments, Shop details, App lock,
 Language, Theme). Products are added from the Stock tab.
+v0.6.2 (user's requests): optional product **Number** (`item_no`, the shop's own number, not unique,
+searchable by exact match, printed in a "No." column on the bill); optional **Tamil shop name**
+(`shop.name_ta`, printed below the English name on bills and reports); shop/supplier name and address
+fields are multi-line (Enter = new line; use `Shop.oneLineName` for titles); the sale item sheet shows
+the last purchase rate read-only (per kg or per piece as on the purchase bill).
 
 **How costs and profit are calculated (keep consistent everywhere):**
 - Average cost of a product = total purchase cost ÷ total quantity bought, over *all* purchases.

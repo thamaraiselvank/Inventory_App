@@ -12,7 +12,7 @@ import 'package:inventory_app/export/pdf_documents.dart';
 import 'package:inventory_app/export/report_export.dart';
 import 'package:inventory_app/l10n/l10n.dart';
 import 'package:inventory_app/state/app_store.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:material_ui/material_ui.dart' show Center, Directionality, Locale, SizedBox, TextDirection;
 
 import 'helpers.dart';
 
@@ -116,6 +116,24 @@ void main() {
     final all = await ReportExport.load(store, DateRange.all);
     expect(all.fileName('pdf'), 'Stockora-report-start-to-${Dates.today()}.pdf');
     expect(all.period(english), 'All time');
+  });
+
+  testWidgets('bill shows the English and Tamil shop names and each product number', (tester) async {
+    const shop = Shop(name: 'Sri Lakshmi Vessels', nameTa: 'ஸ்ரீ லட்சுமி பாத்திரக் கடை');
+    const sale = Sale(id: 3, date: '2026-12-12', lines: [
+      SaleLine(productId: 1, qtyMilli: 2000, ratePaise: 25000, totalPaise: 50000,
+          productName: 'Tiffin Box', productItemNo: '12', productUnit: StockUnit.piece),
+    ]);
+    final l = lookupAppLocalizations(const Locale('en'));
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: SizedBox(width: 420, height: 595, child: billPages(sale, shop, l).single)),
+    ));
+    final english = tester.getTopLeft(find.text('Sri Lakshmi Vessels'));
+    final tamilName = tester.getTopLeft(find.text('ஸ்ரீ லட்சுமி பாத்திரக் கடை'));
+    expect(tamilName.dy, greaterThan(english.dy), reason: 'Tamil name is below the English name');
+    expect(find.text(l.colItemNo), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
   });
 
   test('bill file name uses the bill number, made safe for a file name', () {

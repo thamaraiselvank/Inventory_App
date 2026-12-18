@@ -15,7 +15,8 @@ class ProductRepository {
   static String _like(String q) =>
       '%${q.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
 
-  /// Products with their current stock. [query] matches code, name or size.
+  /// Products with their current stock. [query] matches code, name or size,
+  /// or is exactly the product's number.
   /// Exact code matches come first, then alphabetical by name.
   Future<List<Product>> list({
     String query = '',
@@ -29,12 +30,14 @@ class ProductRepository {
     if (q.isNotEmpty) {
       where.add(
         r"(p.code_norm LIKE ? ESCAPE '\' OR p.name_norm LIKE ? ESCAPE '\' "
-        r"OR LOWER(COALESCE(p.size, '')) LIKE ? ESCAPE '\')",
+        r"OR LOWER(COALESCE(p.size, '')) LIKE ? ESCAPE '\' "
+        r"OR LOWER(COALESCE(p.item_no, '')) = ?)",
       );
       args.addAll([
         _like(Product.normalizeCode(q)),
         _like(q.toLowerCase()),
         _like(q.toLowerCase()),
+        q.toLowerCase(),
       ]);
     }
     final whereSql = where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}';

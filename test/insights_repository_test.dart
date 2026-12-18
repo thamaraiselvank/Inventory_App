@@ -96,6 +96,21 @@ void main() {
     expect(s.lastSaleDate, '2026-12-02');
   });
 
+  test('last purchase rate keeps the price basis of the latest bill', () async {
+    expect(await insights.lastPurchaseRate(tiffinId), isNull);
+    await buy('2026-11-01', murugan, 10, 18000);
+    // 10 pieces weighing 4 kg at ₹450 per kg = ₹1,800, so ₹180 a piece.
+    await purchases.create(Purchase(date: '2026-12-01', supplierId: kumar, lines: [
+      PurchaseLine(productId: tiffinId, qtyMilli: 10000, priceBasis: PriceBasis.kg,
+          weightMilli: 4000, ratePaise: 45000, totalPaise: 180000),
+    ]));
+    final r = (await insights.lastPurchaseRate(tiffinId))!;
+    expect(r.date, '2026-12-01');
+    expect(r.basis, PriceBasis.kg);
+    expect(r.ratePaise, 45000);
+    expect(r.costPerUnitPaise, 18000);
+  });
+
   test('a product never bought has no average cost', () async {
     final s = await insights.stats(tiffinId);
     expect(s.avgCostPaise, isNull);

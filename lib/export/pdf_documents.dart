@@ -63,6 +63,7 @@ class _ReportPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = data.summary;
     final shopName = data.shop?.name ?? l.appTitle;
+    final shopNameTa = data.shop?.nameTa;
     return Padding(
       padding: const EdgeInsets.all(36),
       child: Column(
@@ -70,6 +71,8 @@ class _ReportPage extends StatelessWidget {
         children: [
           if (first) ...[
             Text(shopName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            if (shopNameTa != null)
+              Text(shopNameTa, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text('${l.tabReports} · ${data.period(l)}', style: const TextStyle(fontSize: 12)),
             Text(l.reportCreatedOn(Dates.display(Dates.toStore(data.createdAt), l)),
@@ -91,7 +94,7 @@ class _ReportPage extends StatelessWidget {
             Text(l.reportProducts, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
           ] else ...[
-            Text('$shopName · ${data.period(l)}', style: const TextStyle(fontSize: 10, color: _grey)),
+            Text('${data.shop?.oneLineName ?? shopName} · ${data.period(l)}', style: const TextStyle(fontSize: 10, color: _grey)),
             const SizedBox(height: 10),
           ],
           _tableRow(
@@ -248,10 +251,14 @@ class _BillPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // English name on top, Tamil name (if given) below it.
           Text(s?.name ?? l.appTitle,
               textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          if (s?.nameTa != null)
+            Text(s!.nameTa!,
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           if (s?.address != null)
-            Text(s!.address!, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 9)),
+            Text(s!.address!, textAlign: TextAlign.center, maxLines: 4, style: const TextStyle(fontSize: 9)),
           if (contact.isNotEmpty) Text(contact, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9)),
           const SizedBox(height: 10),
           const Divider(color: _black, thickness: 1, height: 1),
@@ -273,10 +280,11 @@ class _BillPage extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 10),
-          _row(['#', l.item, l.colQty, l.colRate, l.amount], header: true),
+          _row(['#', l.colItemNo, l.item, l.colQty, l.colRate, l.amount], header: true),
           for (var i = 0; i < lines.length; i++)
             _row([
               '${firstIndex + i + 1}',
+              lines[i].productItemNo ?? '',
               lines[i].productName ?? '',
               l.qtyWithUnit(Qty.format(lines[i].qtyMilli), lines[i].productUnit ?? StockUnit.piece),
               Money.format(lines[i].ratePaise),
@@ -305,7 +313,7 @@ class _BillPage extends StatelessWidget {
     );
   }
 
-  static const _flex = [1, 7, 3, 3, 3];
+  static const _flex = [1, 2, 6, 3, 3, 3];
 
   Widget _row(List<String> cells, {bool header = false}) {
     return Container(
@@ -325,7 +333,7 @@ class _BillPage extends StatelessWidget {
                 cells[i],
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                textAlign: i <= 1 ? TextAlign.start : TextAlign.end,
+                textAlign: i <= 2 ? TextAlign.start : TextAlign.end,
                 style: TextStyle(fontSize: 9, fontWeight: header ? FontWeight.w700 : FontWeight.w400),
               ),
             ),
