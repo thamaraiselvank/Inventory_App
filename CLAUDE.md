@@ -243,6 +243,7 @@ flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
 `C:\Users\User\stockora-keys\stockora-release.jks` (alias `stockora`). `android/key.properties`
 (git-ignored) holds the path and password; a copy sits next to the keystore. A release build fails
 if the file is missing. Never replace this key: phones only accept updates signed with it.
+Android application ID: **`com.tsverse.inventory`** (also permanent; `MainActivity` lives in that package).
 
 ### Code layout
 

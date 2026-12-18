@@ -1,4 +1,4 @@
-package com.inventoryapp.inventory_app
+package com.tsverse.inventory
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
