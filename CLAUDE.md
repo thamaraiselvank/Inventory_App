@@ -239,6 +239,11 @@ flutter run                     # run on connected phone / emulator
 flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
 ```
 
+**Release signing (since 2026-12-18):** release builds are signed with the permanent Stockora key,
+`C:\Users\User\stockora-keys\stockora-release.jks` (alias `stockora`). `android/key.properties`
+(git-ignored) holds the path and password; a copy sits next to the keystore. A release build fails
+if the file is missing. Never replace this key: phones only accept updates signed with it.
+
 ### Code layout
 
 - `lib/core/` money (int paise), qty (int milli-units), dates ('yyyy-MM-dd'), theme
