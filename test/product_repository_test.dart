@@ -57,6 +57,19 @@ void main() {
     });
   });
 
+  test('keeps the purchase price typed on the product', () async {
+    final id = await products.insert(const Product(code: 'TB-01', name: 'Tiffin Box', costPricePaise: 18000));
+    expect((await products.get(id))!.costPricePaise, 18000);
+    final p = (await products.get(id))!;
+    await products.update(Product(id: id, code: p.code, name: p.name));
+    expect((await products.get(id))!.costPricePaise, isNull, reason: 'it can be cleared');
+    await expectLater(
+      products.insert(const Product(code: 'X-1', name: 'Bad', costPricePaise: -1)),
+      throwsA(anything),
+      reason: 'never negative',
+    );
+  });
+
   group('product code uniqueness', () {
     test('rejects the same code ignoring case and spaces', () async {
       await products.insert(tiffin(code: 'TB-01'));

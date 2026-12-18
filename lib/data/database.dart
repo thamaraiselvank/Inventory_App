@@ -13,8 +13,9 @@ class AppDatabase {
   final Database db;
 
   /// 1: first release. 2: product number (`products.item_no`) and the shop
-  /// name in Tamil (`shop.name_ta`).
-  static const int schemaVersion = 2;
+  /// name in Tamil (`shop.name_ta`). 3: purchase price typed on the product
+  /// (`products.cost_price_paise`).
+  static const int schemaVersion = 3;
   static const String fileName = 'inventory.db';
 
   /// Opens (and creates or migrates) the database. Tests pass a [factory]
@@ -40,6 +41,11 @@ class AppDatabase {
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE products ADD COLUMN item_no TEXT');
       await db.execute('ALTER TABLE shop ADD COLUMN name_ta TEXT');
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE products ADD COLUMN cost_price_paise INTEGER CHECK (cost_price_paise >= 0)',
+      );
     }
   }
 
@@ -78,6 +84,7 @@ class AppDatabase {
         unit                TEXT NOT NULL,
         opening_milli       INTEGER NOT NULL DEFAULT 0 CHECK (opening_milli >= 0),
         selling_price_paise INTEGER CHECK (selling_price_paise >= 0),
+        cost_price_paise    INTEGER CHECK (cost_price_paise >= 0),
         low_stock_milli     INTEGER CHECK (low_stock_milli >= 0),
         active              INTEGER NOT NULL DEFAULT 1,
         created_at          TEXT NOT NULL,

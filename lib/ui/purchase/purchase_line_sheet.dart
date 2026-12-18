@@ -73,7 +73,18 @@ class _PurchaseLineSheetState extends State<_PurchaseLineSheet> {
 
   Future<void> _prefillFromLastPurchase() async {
     final last = await context.read<AppStore>().purchases.lastLineFor(_p.id!);
-    if (last == null || !mounted) return;
+    if (!mounted) return;
+    if (last == null) {
+      // First purchase: start from the price typed on the product.
+      final cost = _p.costPricePaise;
+      if (cost != null && _rate.text.isEmpty) {
+        setState(() {
+          _basis = PriceBasis.unit;
+          _rate.text = Money.toInput(cost);
+        });
+      }
+      return;
+    }
     setState(() {
       if (_rate.text.isEmpty) {
         _basis = _unitIsKg ? PriceBasis.unit : last.priceBasis;

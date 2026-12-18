@@ -32,6 +32,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final TextEditingController _category;
   late final TextEditingController _opening;
   late final TextEditingController _price;
+  late final TextEditingController _cost;
   late final TextEditingController _lowStock;
   late StockUnit _unit;
   String? _codeError;
@@ -60,6 +61,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           ? ''
           : Money.toInput(p!.sellingPricePaise!),
     );
+    _cost = TextEditingController(
+      text: p?.costPricePaise == null ? '' : Money.toInput(p!.costPricePaise!),
+    );
     _lowStock = TextEditingController(
       text: p?.lowStockMilli == null ? '' : Qty.format(p!.lowStockMilli!),
     );
@@ -85,6 +89,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _category,
       _opening,
       _price,
+      _cost,
       _lowStock,
     ]) {
       c.dispose();
@@ -117,6 +122,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       unit: _unit,
       openingMilli: Qty.parse(_opening.text, allowDecimal: allowDec) ?? 0,
       sellingPricePaise: Money.parse(_price.text),
+      costPricePaise: Money.parse(_cost.text),
       lowStockMilli: Qty.parse(_lowStock.text, allowDecimal: allowDec),
       active: widget.product?.active ?? true,
     );
@@ -304,6 +310,25 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 ],
               ),
               SectionLabel(l.price),
+              TextFormField(
+                controller: _cost,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l.purchasePrice,
+                  hintText: l.optional,
+                  prefixText: '₹ ',
+                  suffixText: l.perUnit(_unit),
+                  helperText: l.costPriceHelper,
+                  helperMaxLines: 2,
+                ),
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return null;
+                  return Money.parse(v) == null ? l.enterValidAmount : null;
+                },
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _price,
                 keyboardType: const TextInputType.numberWithOptions(

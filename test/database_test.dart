@@ -71,6 +71,7 @@ void main() {
     final product = (await db.db.query('products')).single;
     expect(product['code'], 'TB-01');
     expect(product.containsKey('item_no'), isTrue);
+    expect(product.containsKey('cost_price_paise'), isTrue);
     await db.close();
     await dir.delete(recursive: true);
   });

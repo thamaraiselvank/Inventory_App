@@ -1426,4 +1426,11 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get shopNameTamilHelper =>
       'விருப்பம். பில்லில் கடையின் பெயருக்குக் கீழே அச்சிடப்படும்';
+
+  @override
+  String get costPriceHelper =>
+      'ஒன்றுக்கு நீங்கள் கொடுத்த விலை. கொள்முதல் பதியும் வரை விற்பனையின்போது காட்டப்படும்';
+
+  @override
+  String get costFromProduct => 'பொருளில் உள்ளிட்ட விலை';
 }

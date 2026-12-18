@@ -89,6 +89,7 @@ class Product {
     this.unit = StockUnit.piece,
     this.openingMilli = 0,
     this.sellingPricePaise,
+    this.costPricePaise,
     this.lowStockMilli,
     this.active = true,
     this.stockMilli = 0,
@@ -105,6 +106,11 @@ class Product {
   final StockUnit unit;
   final int openingMilli;
   final int? sellingPricePaise;
+
+  /// Purchase price of one stock unit typed on the product (optional).
+  /// Shown on the sale screen until a purchase is recorded; not used for
+  /// profit, which comes from recorded purchases only.
+  final int? costPricePaise;
   final int? lowStockMilli;
   final bool active;
 
@@ -132,6 +138,7 @@ class Product {
         unit: StockUnit.fromKey(r['unit'] as String),
         openingMilli: r['opening_milli'] as int,
         sellingPricePaise: r['selling_price_paise'] as int?,
+        costPricePaise: r['cost_price_paise'] as int?,
         lowStockMilli: r['low_stock_milli'] as int?,
         active: (r['active'] as int) == 1,
         stockMilli: (r['stock_milli'] as int?) ?? (r['opening_milli'] as int),
@@ -148,6 +155,7 @@ class Product {
         'unit': unit.key,
         'opening_milli': openingMilli,
         'selling_price_paise': sellingPricePaise,
+        'cost_price_paise': costPricePaise,
         'low_stock_milli': lowStockMilli,
         'active': active ? 1 : 0,
       };

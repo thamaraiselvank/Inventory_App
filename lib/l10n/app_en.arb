@@ -406,5 +406,7 @@
   "purchaseCostEach": "That is {price} {per}",
   "boughtOnDate": "Bought on {date}",
   "shopNameTamil": "Shop name in Tamil",
-  "shopNameTamilHelper": "Optional. Printed below the shop name on bills"
+  "shopNameTamilHelper": "Optional. Printed below the shop name on bills",
+  "costPriceHelper": "What you paid for one. Shown when you make a sale, until you record a purchase",
+  "costFromProduct": "Price entered on the product"
 }

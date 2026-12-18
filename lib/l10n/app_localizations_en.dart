@@ -1411,4 +1411,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shopNameTamilHelper =>
       'Optional. Printed below the shop name on bills';
+
+  @override
+  String get costPriceHelper =>
+      'What you paid for one. Shown when you make a sale, until you record a purchase';
+
+  @override
+  String get costFromProduct => 'Price entered on the product';
 }

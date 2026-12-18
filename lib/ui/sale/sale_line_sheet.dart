@@ -300,6 +300,13 @@ class _PurchasePrice extends StatelessWidget {
         String? helper;
         if (snap.connectionState != ConnectionState.done) {
           value = '…';
+        } else if (r == null && product.costPricePaise != null) {
+          // No purchase recorded yet: the price typed on the product.
+          value = l.purchaseRateValue(
+            l.perUnit(product.unit),
+            Money.format(product.costPricePaise!),
+          );
+          helper = l.costFromProduct;
         } else if (r == null) {
           value = l.notBoughtYet;
         } else {

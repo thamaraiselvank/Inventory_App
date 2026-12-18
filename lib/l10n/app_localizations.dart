@@ -2539,6 +2539,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional. Printed below the shop name on bills'**
   String get shopNameTamilHelper;
+
+  /// No description provided for @costPriceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'What you paid for one. Shown when you make a sale, until you record a purchase'**
+  String get costPriceHelper;
+
+  /// No description provided for @costFromProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Price entered on the product'**
+  String get costFromProduct;
 }
 
 class _AppLocalizationsDelegate
