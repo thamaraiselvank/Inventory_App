@@ -130,7 +130,7 @@ required reason. Keeps the history honest instead of silently editing numbers.
 
 Build in order. Each phase must be usable on its own before moving to the next.
 
-**Status (2026-12-18):** Phases 0–5 done. Phase 6 basics done (now v0.6.4): Tamil/English app labels,
+**Status (2026-12-18):** Phases 0–5 done. Phase 6 basics done (now v0.6.5): Tamil/English app labels,
 backup & restore to a file, Excel/PDF report export, print/send sale bill, app lock (PIN + optional
 fingerprint). The user chose these; other Phase 6 items are not wanted yet. Bottom tabs: Stock ·
 Purchase · Sale · Reports · More (Suppliers, Backup, Stock adjustments, Shop details, App lock,
@@ -143,6 +143,8 @@ the last purchase rate read-only (per kg or per piece as on the purchase bill).
 v0.6.4: optional product **purchase price** (`cost_price_paise`, per stock unit). Shown on the sale
 sheet and pre-fills the first purchase only while the product has no recorded purchase. It is
 **not** used for average cost or profit (those still come from recorded purchases only).
+v0.6.5: the sale sheet has an editable **Number** field below the selling price, filled from the
+product. Adding or changing it there saves it on the product itself (`ProductRepository.setItemNo`).
 
 **How costs and profit are calculated (keep consistent everywhere):**
 - Average cost of a product = total purchase cost ÷ total quantity bought, over *all* purchases.

@@ -156,6 +156,20 @@ class ProductRepository {
     whereArgs: [id],
   );
 
+  /// Sets only the product's number (blank clears it), leaving the rest as is.
+  Future<void> setItemNo(int id, String? itemNo) {
+    final value = itemNo?.trim() ?? '';
+    return _db.update(
+      'products',
+      {
+        'item_no': value.isEmpty ? null : value,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   Future<({int total, int low, int out})> counts() async {
     final all = await list();
     return (

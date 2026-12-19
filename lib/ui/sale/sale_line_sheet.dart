@@ -9,6 +9,7 @@ import '../../data/insights_repository.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_store.dart';
+import '../widgets/common.dart';
 
 /// Bottom sheet to enter quantity and price for one sold product.
 ///
@@ -53,7 +54,11 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
   late final TextEditingController _qty;
   late final TextEditingController _rate;
   late final TextEditingController _total;
+
+  /// The product's own number; a change here is saved on the product.
+  late final TextEditingController _itemNo;
   bool _totalEdited = false;
+  bool _saving = false;
 
   /// The latest purchase rate, shown (read-only) above the selling price.
   late final Future<LastPurchaseRate?> _bought;
@@ -78,6 +83,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
                 : Money.toInput(_p.sellingPricePaise!)),
     );
     _total = TextEditingController();
+    _itemNo = TextEditingController(text: _p.itemNo);
     if (l != null) {
       _total.text = Money.toInput(l.totalPaise);
       final auto = _autoTotal();
@@ -90,7 +96,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
 
   @override
   void dispose() {
-    for (final c in [_qty, _rate, _total]) {
+    for (final c in [_qty, _rate, _total, _itemNo]) {
       c.dispose();
     }
     super.dispose();
@@ -112,20 +118,36 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
     setState(() => _total.text = t == null ? '' : Money.toInput(t));
   }
 
-  void _submit() {
-    if (!_form.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (_saving || !_form.currentState!.validate()) return;
     final qty = Qty.parse(_qty.text, allowDecimal: _p.unit.allowsDecimal)!;
     final rate = Money.parse(_rate.text)!;
+    final total = Money.parse(_total.text) ?? _autoTotal() ?? 0;
+    final itemNo = _itemNo.text.trim();
+    if (itemNo != (_p.itemNo ?? '')) {
+      final store = context.read<AppStore>();
+      setState(() => _saving = true);
+      try {
+        await store.write(() => store.products.setItemNo(_p.id!, itemNo));
+      } catch (e) {
+        if (mounted) {
+          setState(() => _saving = false);
+          showError(context, e);
+        }
+        return;
+      }
+      if (!mounted) return;
+    }
     Navigator.pop(
       context,
       SaleLine(
         productId: _p.id!,
         qtyMilli: qty,
         ratePaise: rate,
-        totalPaise: Money.parse(_total.text) ?? _autoTotal() ?? 0,
+        totalPaise: total,
         productName: _p.displayName,
         productCode: _p.code,
-        productItemNo: _p.itemNo,
+        productItemNo: itemNo.isEmpty ? null : itemNo,
         productUnit: _p.unit,
       ),
     );
@@ -155,8 +177,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
             children: [
               Text(_p.displayName, style: text.titleLarge),
               Text(
-                [_p.code, if (_p.itemNo != null) l.itemNoValue(_p.itemNo!)]
-                    .join('  ·  '),
+                _p.code,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -236,6 +257,18 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
               ),
               const SizedBox(height: 16),
               TextFormField(
+                controller: _itemNo,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: l.itemNumber,
+                  hintText: l.itemNumberHint,
+                  prefixIcon: const Icon(Icons.tag),
+                  helperText: l.itemNumberSaleHelper,
+                  helperMaxLines: 2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
                 controller: _total,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -265,7 +298,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
               ),
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: available <= 0 ? null : _submit,
+                onPressed: available <= 0 || _saving ? null : _submit,
                 child: Text(
                   available <= 0
                       ? l.outOfStock

@@ -1395,6 +1395,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்தப் பொருளுக்கான கடையின் சொந்த எண் (விருப்பம்)';
 
   @override
+  String get itemNumberSaleHelper =>
+      'பொருளில் சேமிக்கப்படும், பில்லில் அச்சிடப்படும்';
+
+  @override
   String itemNoValue(Object number) {
     return 'எண் $number';
   }

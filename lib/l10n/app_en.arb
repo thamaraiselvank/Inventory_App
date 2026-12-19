@@ -399,6 +399,7 @@
   "itemNumber": "Number",
   "itemNumberHint": "e.g. 12",
   "itemNumberHelper": "Your shop's own number for this item (optional)",
+  "itemNumberSaleHelper": "Saved on the product and printed on the bill",
   "itemNoValue": "No. {number}",
   "colItemNo": "No.",
   "purchasePrice": "Purchase price",

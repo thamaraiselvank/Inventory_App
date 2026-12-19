@@ -2492,6 +2492,12 @@ abstract class AppLocalizations {
   /// **'Your shop\'s own number for this item (optional)'**
   String get itemNumberHelper;
 
+  /// No description provided for @itemNumberSaleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the product and printed on the bill'**
+  String get itemNumberSaleHelper;
+
   /// No description provided for @itemNoValue.
   ///
   /// In en, this message translates to:

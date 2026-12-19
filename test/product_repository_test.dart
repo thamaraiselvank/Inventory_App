@@ -149,6 +149,16 @@ void main() {
       expect((await products.list(query: 'TB-01')).single.itemNo, isNull);
     });
 
+    test('sets, trims and clears only the product number', () async {
+      final before = (await products.list(query: 'TM-01')).single;
+      await products.setItemNo(before.id!, ' 45 ');
+      final after = (await products.get(before.id!))!;
+      expect(after.toRow(), {...before.toRow(), 'item_no': '45'});
+      expect(after.stockMilli, 5000);
+      await products.setItemNo(before.id!, '  ');
+      expect((await products.get(before.id!))!.itemNo, isNull);
+    });
+
     test('new product stock equals opening stock', () async {
       final list = await products.list(query: 'TB-01');
       expect(list.single.stockMilli, 10000);

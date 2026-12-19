@@ -1380,6 +1380,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your shop\'s own number for this item (optional)';
 
   @override
+  String get itemNumberSaleHelper =>
+      'Saved on the product and printed on the bill';
+
+  @override
   String itemNoValue(Object number) {
     return 'No. $number';
   }

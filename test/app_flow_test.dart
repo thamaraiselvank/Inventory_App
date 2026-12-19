@@ -111,8 +111,16 @@ void main() {
       await settle(tester);
       expect(find.text('Only 20 pcs in stock'), findsOneWidget);
       await enter(tester, 'Quantity sold *', '2');
+      // The product has no number yet: type it here, and it is kept.
+      await enter(tester, 'Number', '12');
       await scrollTo(tester, find.text('Add to sale'));
       await tester.tap(find.text('Add to sale'));
+      await settle(tester);
+      await tester.tap(find.text('Tiffin Box (3 tier)'));
+      await settle(tester);
+      expect(find.widgetWithText(TextFormField, '12'), findsOneWidget);
+      await scrollTo(tester, find.text('Update item'));
+      await tester.tap(find.text('Update item'));
       await settle(tester);
       await tester.tap(find.text('Add customer details (optional)'));
       await settle(tester);
@@ -124,6 +132,7 @@ void main() {
       await tester.tap(find.text('Stock').last);
       await settle(tester);
       expect(find.text('18'), findsOneWidget);
+      expect(find.text('No. 12'), findsOneWidget, reason: 'number typed on the sale is saved on the product');
       expect(find.text("Today's sales\n1 bill"), findsOneWidget);
       expect(find.text('₹500'), findsNWidgets(2), reason: 'today and this month');
 

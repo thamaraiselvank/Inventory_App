@@ -399,6 +399,7 @@
   "itemNumber": "எண்",
   "itemNumberHint": "எ.கா. 12",
   "itemNumberHelper": "இந்தப் பொருளுக்கான கடையின் சொந்த எண் (விருப்பம்)",
+  "itemNumberSaleHelper": "பொருளில் சேமிக்கப்படும், பில்லில் அச்சிடப்படும்",
   "itemNoValue": "எண் {number}",
   "colItemNo": "எண்",
   "purchasePrice": "வாங்கிய விலை",
